@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Plugin runner: started by Python older than 3.11 (stock macOS `python3` is 3.9), it re-launches itself once with
+  a newer Python it finds (`python3.1x`, or `py -3` on Windows). Hook commands use `py` under Git Bash on Windows.
 - Claude Code progress line: read the MCP result the host actually hands a hook (JSON text), so the line shows in a
   live session; before this it stayed empty outside the test runner.
 - Progress line, Codex panel and `reports/review.html` are icon-first English for every book: status, counts and

@@ -4,7 +4,7 @@ type: logic
 product: book-studio-core
 title: "Book Studio Core — Agent-host integration (logic)"
 status: active
-updated: 2026-11-25
+updated: 2026-11-29
 summary: "Rules for the plugin hooks and MCP server: a guard denies direct writes to gate-owned files inside projects, session start lists nearby projects, 14 MCP tools reuse the CLI dispatch with stable error codes, `bookstudio install` wires other AI hosts, and Windows I/O is UTF-8 with LF."
 tags: [area/ai, area/security, stack/python, surface/cli]
 reqPrefix: [BSC-HOOK, BSC-MCP, BSC-HOST, BSC-WIN]
@@ -52,6 +52,7 @@ the test named in Evidence.
 | BSC-HOST-007 | `install --host claude-code\|codex` copies the engine and the skill (into `~/.claude/skills` or `$CLAUDE_CONFIG_DIR/skills`, `~/.codex/skills` or `$CODEX_HOME/skills`) and edits no host config; an unmarked `book-translation` folder (the older skill installer's) is refused untouched. | live   | `tests/test_install.py` (`test_claude_code_and_codex_get_the_skill_only`, `test_skill_only_hosts_honour_their_home_variable`, `test_a_skill_folder_from_the_older_installer_is_left_untouched`) |
 | BSC-HOST-008 | The installed skill's run command uses forward slashes and quoted absolute paths, and running it gives a passing `doctor`. | live   | `tests/test_install.py` (`test_the_installed_skill_command_runs_doctor`) |
 | BSC-HOST-009 | The Claude Code and Codex plugins on Windows: `scripts/install_codex_plugin.py` no longer refuses win32 and runs the manifest's `python3` through doctor; commands and the skill tell the agent to use `py -3` when `python3` does not run. | not built | Unverified: no Windows run of the marketplace plugin, its MCP server or hooks yet (owner machine run). |
+| BSC-HOST-010 | The plugin runner started by an interpreter older than 3.11 (stock macOS `python3` is 3.9) re-launches itself once with a newer one: `python3.20`…`python3.11` on PATH or in the usual macOS folders, `py -3` on Windows; with none it stops with the install message. Hook commands run `python3` (under Git Bash on Windows `py` when present) through `exec`, so a guard deny is never followed by a second run. | live (macOS); Windows UNKNOWN | `tests/test_plugin.py` (`test_runner_relaunches_an_old_python_with_a_newer_one`, `test_guard_hook_command_denies_through_the_shell_launcher`, `test_claude_plugin_wiring_targets_the_bundled_runner`); 2026-11-29 local: `/usr/bin/python3` 3.9 runs `doctor` on 3.14 and the MCP server lists 14 tools. The `.mcp.json` entry still starts `python3` (no per-OS manifest keys); on Windows without `python3` use `install --host claude-code`. |
 | BSC-WIN-001  | MCP stdio is UTF-8 with LF line endings whatever the console code page; CLI output is reconfigured to UTF-8. | live   | `tests/test_mcp.py` (`test_stdio_frames_are_utf8_and_lf_whatever_the_locale`) |
 | BSC-WIN-002  | On Windows the engine lives under `%LOCALAPPDATA%` (fallback `~\\AppData\\Local`). | live   | `tests/test_install.py` (`test_windows_engine_lives_in_local_app_data`) |
 | BSC-WIN-003  | A production brief saved with CRLF binds the same packet identity as LF. | live   | `tests/test_packets.py` (`test_crlf_production_brief_binds_the_same_packet_as_lf`) |
@@ -79,6 +80,7 @@ the test named in Evidence.
 
 ## Change log
 
+- 2026-11-29: BSC-HOST-010 (old-Python re-launch, hook launcher).
 - 2026-11-25: BSC-HOST-007…009 (skill-only install for Claude Code and Codex; Windows plugin route unblocked, unverified).
 - 2026-11-25: BSC-MCP-004…005 (revise and PDF tools over MCP); `/book-studio:start` job menu.
 - 2026-11-24: BSC-HOST-001…006 and BSC-WIN-001…003 (other AI hosts, Windows I/O). Windows CI result pending a pushed branch.

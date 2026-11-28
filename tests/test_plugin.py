@@ -94,7 +94,8 @@ class PluginTests(unittest.TestCase):
         runner = '"${CLAUDE_PLUGIN_ROOT}/scripts/bookstudio.py"'
         hooks = json.loads((plugin / 'hooks/hooks.json').read_text(encoding='utf-8'))['hooks']
         commands = [h['command'] for groups in hooks.values() for group in groups for h in group['hooks']]
-        self.assertEqual({f'python3 {runner} hook guard', f'python3 {runner} hook session-start'}, set(commands))
+        launch = 'P=python3; case "$OSTYPE" in msys*|cygwin*) command -v py >/dev/null && P=py;; esac; exec "$P" '
+        self.assertEqual({f'{launch}{runner} hook guard', f'{launch}{runner} hook session-start'}, set(commands))
         self.assertIn('Bash', hooks['PreToolUse'][0]['matcher'].split('|'))
         server = json.loads((plugin / '.mcp.json').read_text(encoding='utf-8'))['mcpServers']['book-studio']
         self.assertEqual(['${CLAUDE_PLUGIN_ROOT}/scripts/bookstudio.py', 'mcp'], server['args'])
@@ -106,6 +107,36 @@ class PluginTests(unittest.TestCase):
                     head = path.read_text(encoding='utf-8').split('---')[1]
                     self.assertTrue(all(key in head for key in keys))
         self.assertNotIn('Bash', (plugin / 'agents/editorial-reviewer.md').read_text(encoding='utf-8').split('---')[1])
+
+    # BSC-HOST-009
+    @unittest.skipUnless(shutil.which('bash'), 'hooks run under bash (Git Bash on Windows)')
+    def test_guard_hook_command_denies_through_the_shell_launcher(self):
+        plugin = ROOT / 'plugins/book-studio'
+        hooks = json.loads((plugin / 'hooks/hooks.json').read_text(encoding='utf-8'))['hooks']
+        command = hooks['PreToolUse'][0]['hooks'][0]['command']
+        with tempfile.TemporaryDirectory() as directory:
+            source, project = Path(directory) / 'book.epub', Path(directory) / 'demo'
+            from tests.fixtures import build_synthetic_epub
+            build_synthetic_epub(source)
+            self.assertEqual(0, test_e2e.run_cli('init', str(project), '--source', str(source), '--target', 'vi').returncode)
+            event = {'tool_name': 'Write', 'tool_input': {'file_path': str(project / 'output/final.epub')}, 'cwd': str(project)}
+            env = dict(os.environ, CLAUDE_PLUGIN_ROOT=plugin.as_posix(), PYTHONDONTWRITEBYTECODE='1')
+            env.pop('PYTHONPATH', None)
+            result = subprocess.run(['bash', '-c', command], input=json.dumps(event), env=env, capture_output=True, text=True)
+            self.assertEqual(0, result.returncode, result.stderr)
+            self.assertEqual('deny', json.loads(result.stdout)['hookSpecificOutput']['permissionDecision'])
+
+    # BSC-HOST-009
+    def test_runner_relaunches_an_old_python_with_a_newer_one(self):
+        old = shutil.which('python3', path='/usr/bin')
+        version = subprocess.run([old, '-c', 'import sys;print(sys.version_info[:2] < (3, 11))'], capture_output=True, text=True).stdout.strip() if old else ''
+        if version != 'True':
+            self.skipTest('no Python older than 3.11 at /usr/bin/python3')
+        env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1')
+        env.pop('BOOKSTUDIO_REEXEC', None)
+        result = subprocess.run([old, str(ROOT / 'plugins/book-studio/scripts/bookstudio.py'), 'doctor', '--json'], env=env, capture_output=True, text=True)
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertEqual('pass', json.loads(result.stdout)['status'])
 
     # BSC-SKILL-003
     def test_standalone_bundle_runs_complete_guided_flow(self):

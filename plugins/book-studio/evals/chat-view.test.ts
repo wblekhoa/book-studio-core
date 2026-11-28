@@ -99,3 +99,16 @@ test('a delayed poll cannot rewind newer progress for the same project', async (
   expect(await ui.find({ type: 'Text', text: /4 \/ 8/ })).toBeDefined()
   await ui.unmount()
 })
+
+// BSC-CHAT-005: Claude Code 2.1.332 hands the hook the MCP result as JSON text (seen live 2026-11-28).
+test('progress is drawn when the host gives the MCP result as JSON text', async ($, on) => {
+  on('tool.call', () => ({ result: JSON.stringify({ status: 'pass', schema_version: 1, view: {
+    title: 'Synthetic book', stage: 'full_active', coverage: { translated: 4, eligible: 6, remaining: 2 } } }) }))
+  on('ui.render', () => ({ type: 'Text', props: {}, children: ['original host'] }))
+  await $.tool.call({ tool: 'mcp__plugin_book-studio_book-studio__view', project: '/synthetic/project' })
+  const ui = await $.ui.mount({ plugin: 'book-studio', component: 'AbovePrompt', surface: 'terminal',
+    viewport: { columns: 100, rows: 30 }, props: {} })
+  expect(await ui.find({ type: 'Text', text: /4 \/ 6/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /Translating the book/ })).toBeDefined()
+  await ui.unmount()
+})

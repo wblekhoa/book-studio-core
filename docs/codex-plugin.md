@@ -142,7 +142,7 @@ review keeps both explicit-approval guards: the panel and the `view` tool never 
 translation. The `review` tool keeps the standard `_meta.ui.resourceUri` and asks Codex for a fullscreen display
 (`_meta['openai/ui'].preferredModelDisplayMode`); polling `view` is data-only.
 
-The panel is experimental. Whether it appears depends on the Codex host and version; the developer checks behind
+The panel is experimental. On 2026-11-28 it showed in the Codex tab of the ChatGPT desktop app on a synthetic book (stage, 4 of 6 passages, chapters, sample pairs). Whether it appears depends on the Codex host and version; the developer checks behind
 it are recorded in [the visual workspace spec](product/specs/2026-10-24-visual-workspace.md), not guaranteed for
 other hosts. See [the chat workflow rules](product/logic/chat-workflow.md) for BSC-CHAT-010 and the remaining
 host-verification limits.

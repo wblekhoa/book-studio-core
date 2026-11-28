@@ -5,9 +5,16 @@ let refreshing = null
 let unavailable = false
 let revision = 0
 
+// Claude Code hands a hook an MCP result as JSON text; `$.mcp.call` returns the SDK object.
+function parse(text) { try { return JSON.parse(text) } catch { return null } }
 function snapshot(result) {
-  const payload = result?.structuredContent
-  return !result?.isError && payload?.status === 'pass' && payload.view?.coverage ? payload.view : null
+  if (result?.isError) return null
+  let payload = typeof result === 'string' ? parse(result) : result?.structuredContent ?? result
+  if (!payload?.view && Array.isArray(result?.content)) {
+    const block = result.content.find(item => item?.type === 'text' && typeof item.text === 'string')
+    payload = block ? parse(block.text) : payload
+  }
+  return payload?.status === 'pass' && payload.view?.coverage ? payload.view : null
 }
 
 async function refresh($) {

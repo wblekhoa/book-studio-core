@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Claude Code progress line: read the MCP result the host actually hands a hook (JSON text), so the line shows in a
+  live session; before this it stayed empty outside the test runner.
+- Commands: `translate` asks for a pace after the accepted sample; `capture` and `finish` route a described change to
+  `edits.json`. Claude eval suite: 6 cases, all pass on 0.5.1.
+
 ## 0.5.1 - 2026-11-25
 
 - Skill: a Python check before the first command finds an installed 3.11+ (macOS often ships 3.9), otherwise

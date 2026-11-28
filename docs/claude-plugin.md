@@ -71,5 +71,7 @@ claude plugin validate plugins/book-studio --strict
 claude plugin test plugins/book-studio
 ```
 
-The official test runner covers terminal and desktop render surfaces. It does not certify an actual desktop
-installation or a live model conversation, and the live Claude evals have not been run for these changes.
+The official test runner covers terminal and desktop render surfaces. Live check 2026-11-28 (Claude Code 2.1.332
+CLI, `--plugin-dir`, synthetic book): the progress line appeared above the prompt after a `view` call and moved from
+4 / 6 to 6 / 6 on its own when the project changed outside the chat. Before that day's fix it never appeared, because
+the host hands the module an MCP result as JSON text. The desktop app's Code tab has not been checked.

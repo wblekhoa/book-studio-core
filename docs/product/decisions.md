@@ -4,12 +4,25 @@ type: decision
 product: book-studio-core
 title: "Book Studio Core — Decisions"
 status: active
-updated: 2026-11-25
+updated: 2026-11-29
 summary: "Product decisions covering the provider-neutral engine, pilot and finishing gates, distribution, host integrations, and the approved direction toward an interactive in-host workspace."
 tags: [area/translation, area/book, area/security, area/release, stack/python, surface/cli]
 ---
 
 # Book Studio Core — Decisions (append-only, newest first)
+
+## 2026-11-29 · Views speak the book's target language; the review page folds its command
+
+- **Context**: the owner's readers are Vietnamese and mostly never open a terminal, yet the progress line, the Codex
+  panel and `reports/review.html` were English, and the review page showed `pilot accept … --confirm` as the next
+  step. The 2026-10-13 entry made the page English and command-led.
+- **Decision**: view text follows the project's `target_language`: Vietnamese for `vi`/`vi-*`, English otherwise.
+  The review page's visible hint says what to tell the AI in chat; the exact command moves into a folded "Using a
+  terminal?" section. JSON the AI reads (`next_command`, `hint`, `message`) stays English and unchanged. Owner OK
+  2026-11-29 ("update theo đề xuất của bạn").
+- **Evidence**: `src/bookstudio/review.py` (`PAGE_TEXT`), `src/bookstudio/chat_ui.py`, `plugins/book-studio/hooks/chat-view.js`;
+  `tests/test_review.py` (BSC-REVIEW-001, 009); `plugins/book-studio/evals/chat-view.test.ts` (BSC-CHAT-005).
+- **Reversal**: drop the `vi` tables and unfold the command; a new entry here.
 
 ## 2026-11-25 · The skill asks before installing Python and before the full run
 

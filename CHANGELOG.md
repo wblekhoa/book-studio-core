@@ -4,6 +4,9 @@
 
 - Claude Code progress line: read the MCP result the host actually hands a hook (JSON text), so the line shows in a
   live session; before this it stayed empty outside the test runner.
+- Progress line, Codex panel and `reports/review.html` speak Vietnamese when the book targets `vi` (English
+  otherwise). The review page tells the reader what to say to the AI in chat; the CLI command moved into a folded
+  "Using a terminal?" section. JSON for the AI (`next_command`, `hint`) is unchanged.
 - Commands: `translate` asks for a pace after the accepted sample; `capture` and `finish` route a described change to
   `edits.json`. Claude eval suite: 6 cases, all pass on 0.5.1.
 

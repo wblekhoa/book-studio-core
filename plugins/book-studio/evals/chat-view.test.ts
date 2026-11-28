@@ -112,3 +112,17 @@ test('progress is drawn when the host gives the MCP result as JSON text', async 
   expect(await ui.find({ type: 'Text', text: /Translating the book/ })).toBeDefined()
   await ui.unmount()
 })
+
+// BSC-CHAT-005: a book translated into Vietnamese gets the line in Vietnamese.
+test('progress line speaks Vietnamese when the book targets vi', async ($, on) => {
+  on('tool.call', () => ({ result: JSON.stringify({ status: 'pass', schema_version: 1, view: {
+    title: 'Synthetic book', stage: 'pilot_review_required', target_language: 'vi',
+    coverage: { translated: 4, eligible: 6, remaining: 2 } } }) }))
+  on('ui.render', () => ({ type: 'Text', props: {}, children: ['original host'] }))
+  await $.tool.call({ tool: 'mcp__plugin_book-studio_book-studio__view', project: '/synthetic/project' })
+  const ui = await $.ui.mount({ plugin: 'book-studio', component: 'AbovePrompt', surface: 'terminal',
+    viewport: { columns: 100, rows: 30 }, props: {} })
+  expect(await ui.find({ type: 'Text', text: /4 \/ 6 đoạn/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /Bản dịch thử đã xong · tiếp tục trong chat/ })).toBeDefined()
+  await ui.unmount()
+})

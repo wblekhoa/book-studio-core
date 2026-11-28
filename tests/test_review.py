@@ -101,7 +101,11 @@ class ReviewPageTests(unittest.TestCase):
         self.assertIn("--confirm", payload["next_command"])
         self.assertIn("Chapter One", page)
         self.assertIn("Bản dịch 1", page)
-        self.assertIn("pilot accept", page)
+        visible, terminal = page.split('<details class="terminal">')
+        self.assertIn('<html lang="vi">', visible)
+        self.assertIn("nhắn AI trong chat rằng bạn duyệt bản dịch thử", visible)
+        self.assertNotIn("pilot accept", visible)
+        self.assertIn("pilot accept", terminal)
         self.assertIn("faithful", page)
         self.assertRegex(page, r'class="pair')
 
@@ -132,7 +136,8 @@ class ReviewPageTests(unittest.TestCase):
         self.assertEqual("pilot_proposed", payload["workflow_status"])
         self.assertEqual(0, payload["translated"])
         self.assertIn("pilot approve", payload["next_command"])
-        self.assertIn("Not translated yet", page)
+        self.assertIn("Chưa dịch", page)
+        self.assertIn("pilot approve", page.split('<details class="terminal">')[1])
 
     # BSC-REVIEW-005
     def test_expert_project_without_pilot_still_renders(self) -> None:
@@ -177,15 +182,39 @@ class ReviewPageTests(unittest.TestCase):
         self.assertEqual("finished", payload["workflow_status"])
         self.assertEqual(0, payload["remaining"])
         self.assertIn("bookstudio verify", payload["next_command"])
-        self.assertIn("Matches the gate receipt", page)
-        self.assertIn("Declared edits</dt><dd>0</dd>", page)
+        self.assertIn("Khớp với lần kiểm tra cuối", page)
+        self.assertIn("Chỉnh sửa đã khai báo</dt><dd>0</dd>", page)
 
         with (self.project / "output/final.epub").open("ab") as handle:
             handle.write(b"tampered")
         payload, page = self._review()
         self.assertEqual("full_active", payload["workflow_status"])
         self.assertIn("bookstudio finish", payload["next_command"])
-        self.assertIn("Changed since the gate ran", page)
+        self.assertIn("Đã đổi sau lần kiểm tra cuối", page)
+
+    # BSC-REVIEW-009
+    def test_page_speaks_english_for_a_non_vietnamese_target_and_keeps_commands_folded(self) -> None:
+        code, payload = self._cli(
+            "init", str(self.project), "--source", str(self.source), "--target", "de"
+        )
+        self.assertEqual(0, code, payload)
+        self.assertEqual(0, self._cli("prepare", str(self.project))[0])
+        _payload, page = self._review()
+        visible, terminal = page.split('<details class="terminal">')
+        self.assertIn('<html lang="en">', visible)
+        self.assertIn("Where the project is", visible)
+        self.assertIn("Ask the AI in chat", visible)
+        self.assertNotIn("bookstudio next", visible)
+        self.assertIn("bookstudio next", terminal)
+
+    # BSC-REVIEW-009
+    def test_regional_vietnamese_code_gets_the_vietnamese_page(self) -> None:
+        from bookstudio.review import _page_language
+
+        self.assertEqual("vi", _page_language("vi-VN"))
+        self.assertEqual("vi", _page_language("VI"))
+        self.assertEqual("en", _page_language("vie-x"))
+        self.assertEqual("en", _page_language("en"))
 
     # BSC-REVIEW-008
     def test_invalid_cache_fails_review_instead_of_rendering_zero_progress(self) -> None:

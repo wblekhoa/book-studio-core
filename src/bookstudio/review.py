@@ -11,6 +11,7 @@ from typing import Any, Mapping
 
 from .config import ProjectConfig, atomic_write_text
 from .errors import BookStudioError
+from .icons import STAGE_VIEW, icon
 from .pilot import pilot_receipt
 from .translation.cache import load_cache
 from .translation.coverage import coverage_receipt
@@ -18,14 +19,8 @@ from .translation.coverage import coverage_receipt
 
 REVIEW_RELATIVE_PATH = "reports/review.html"
 SAMPLE_BLOCK_LIMIT = 60
-STAGES = (
-    ("intake", "Choices"),
-    ("pilot_proposed", "Sample proposed"),
-    ("pilot_active", "Sample in translation"),
-    ("pilot_review_required", "Sample review"),
-    ("full_active", "Full book"),
-    ("finished", "Finished"),
-)
+STAGES = tuple((key, STAGE_VIEW[key][1]) for key in
+               ("intake", "pilot_proposed", "pilot_active", "pilot_review_required", "full_active", "finished"))
 STAGE_HINTS = {
     "legacy": "Expert project without a sample gate. Continue translation, then finish.",
     "pilot_proposed": "Check that the proposed sample chapter is representative, then approve it.",
@@ -167,7 +162,7 @@ main{max-width:1080px;margin:0 auto;padding:32px 16px 64px}h1{font-size:26px;mar
 h2{font-size:17px;margin:0 0 12px}.muted{color:var(--muted)}section{background:var(--surface);
 border:1px solid var(--line);border-radius:12px;padding:20px;margin-top:16px}
 .steps{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:0 0 14px}
-.steps li{padding:4px 10px;border-radius:999px;border:1px solid var(--line);font-size:13px;color:var(--muted)}
+.steps li{display:flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;border:1px solid var(--line);font-size:13px;color:var(--muted)}
 .steps li.done{background:var(--accent-soft);color:var(--accent);border-color:transparent}
 .steps li.current{background:var(--accent);color:var(--surface);border-color:transparent;font-weight:600}
 pre{background:var(--code);padding:10px 12px;border-radius:8px;overflow-x:auto;margin:8px 0 0;
@@ -183,182 +178,137 @@ dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;mar
 .tag{font-size:12px;color:var(--muted)}.badge{font-size:12px;padding:1px 8px;border-radius:999px;margin-left:6px}
 .badge.missing{background:var(--warn-soft);color:var(--warn)}.badge.stale{background:var(--bad-soft);color:var(--bad)}
 .badge.ok{background:var(--accent-soft);color:var(--accent)}.empty{color:var(--muted);font-style:italic}
-.next{font-weight:600}details.terminal{margin:16px 0 8px}details.terminal summary{cursor:pointer;color:var(--muted)}
-@media (max-width:640px){.pair{grid-template-columns:1fr}dl{grid-template-columns:minmax(0,1fr);gap:2px 0}dd{margin-bottom:8px}}
+.icon{flex:none;vertical-align:-3px}h2,.brand,.ask,.stale,summary{display:flex;align-items:center;gap:8px}.badge{display:inline-flex;align-items:center;gap:6px}
+.brand{margin:0 0 4px;color:var(--muted);font-size:11px;letter-spacing:.08em}h2 .icon{color:var(--muted)}
+.ask{margin:12px 0 0;padding:10px 12px;border-radius:8px;background:var(--accent-soft)}.ask .icon{color:var(--accent)}.ask.stale{background:var(--bad-soft)}.ask.stale .icon{color:var(--bad)}
+.count{margin:0;font-variant-numeric:tabular-nums}.stale{color:var(--bad);margin:8px 0 0}td.state{width:28px;color:var(--muted)}td.state.ok{color:var(--accent)}
+.langs{display:grid;grid-template-columns:1fr 1fr;gap:16px;color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding-bottom:4px;border-bottom:1px solid var(--line)}
+p.badge{display:inline-flex;margin:0 0 12px;padding:3px 10px 3px 6px;font-size:13px}.badge{margin-left:0;padding:2px 4px}
+details.terminal,details.choices{margin:16px 0 8px}details summary{cursor:pointer;color:var(--muted)}details.choices dl{margin-top:8px}
+dl.final{grid-template-columns:auto minmax(0,1fr)!important;align-items:center;column-gap:16px}dl.final dd{margin:0}
+@media (max-width:640px){.pair{grid-template-columns:1fr;gap:4px}.langs{display:flex;gap:6px}.langs span+span::before{content:"→ "}dl{grid-template-columns:minmax(0,1fr);gap:2px 0}dd{margin-bottom:8px}}
 """
 
 
-# Page words follow the book's target language (vi gets Vietnamese, every other code English). STAGE_HINTS and
-# next_command stay English: the AI reads them from status/review receipts.
-PAGE_TEXT: dict[str, dict[str, Any]] = {
-    "en": {
-        "stages": dict(STAGES),
-        "expert": "Expert project (no sample gate)",
-        "hints": {
-            "legacy": "Expert project without a sample gate. Ask the AI in chat to continue the translation, then to finish the book.",
-            "pilot_proposed": "Check that the proposed sample chapter is representative. If it is, tell the AI in chat to start the sample.",
-            "pilot_active": "The AI is translating the sample. You can ask it in chat to pause.",
-            "pilot_review_required": "Read the sample below. If you are happy with it, tell the AI in chat that you approve the sample; otherwise tell it what to change.",
-            "full_active": "The AI is translating the rest of the book. Ask it in chat to pause or continue.",
-            "finished": "The final EPUB passed coverage, integrity and reproducibility checks.",
-        },
-        "header": "Book Studio review · private, generated locally, read-only",
-        "title_suffix": "Book Studio review",
-        "h_stage": "Where the project is", "h_progress": "Progress", "h_choices": "Choices", "h_final": "Final book",
-        "sample_pilot": "Sample chapter", "sample_other": "Translation sample",
-        "terminal": "Using a terminal?", "terminal_next": "Command for the next step:", "terminal_refresh": "Refresh this page:",
-        "read_only": "This page never changes the project.",
-        "progress": "{t} of {n} eligible blocks translated ({p}%), {r} remaining.", "aria": "{p}% translated",
-        "stale_blocks": "{n} cached blocks no longer match the source.",
-        "no_coverage": "Coverage is not available yet. Ask the AI to prepare the book first.",
-        "th": ("Document", "Blocks", "Done"), "excluded": "excluded", "no_text": "no text",
-        "no_documents": "No prepared documents yet.",
-        "states": {"missing": "Not translated yet", "stale": "Source changed", "done": "Translated"},
-        "first_blocks": " (first {n} blocks)", "no_sample": "No sample blocks to show yet.",
-        "no_choices": "No recorded choices.",
-        "final": ("Output", "Reproducible", "Integrity", "Declared edits"), "yes": "yes", "no": "no",
-        "integrity": {"pass": "pass", "not recorded": "not recorded"},
-        "matches": "Matches the gate receipt", "changed": "Changed since the gate ran: ask the AI to finish the book again",
-        "no_final": "The final gate has not run yet.",
-    },
-    "vi": {
-        "stages": {"intake": "Lựa chọn", "pilot_proposed": "Đề xuất dịch thử", "pilot_active": "Đang dịch thử",
-                   "pilot_review_required": "Duyệt bản dịch thử", "full_active": "Dịch cả sách", "finished": "Hoàn tất"},
-        "expert": "Dự án chuyên gia (không có bước dịch thử)",
-        "hints": {
-            "legacy": "Dự án chuyên gia, không có bước dịch thử. Nhắn AI trong chat để dịch tiếp, rồi hoàn thiện sách.",
-            "pilot_proposed": "Xem chương dịch thử được đề xuất có tiêu biểu cho cuốn sách không. Nếu được, nhắn AI trong chat để bắt đầu dịch thử.",
-            "pilot_active": "AI đang dịch thử. Bạn có thể nhắn AI trong chat để tạm dừng.",
-            "pilot_review_required": "Đọc bản dịch thử bên dưới. Nếu ưng, hãy nhắn AI trong chat rằng bạn duyệt bản dịch thử; nếu chưa, hãy nói chỗ cần sửa.",
-            "full_active": "AI đang dịch phần còn lại của sách. Nhắn AI trong chat nếu muốn tạm dừng hoặc dịch tiếp.",
-            "finished": "File EPUB cuối đã qua các bước kiểm: đủ nội dung, nguyên vẹn, và dựng lại cho ra đúng file đó.",
-        },
-        "header": "Trang xem lại Book Studio · riêng tư, tạo trên máy bạn, chỉ để xem",
-        "title_suffix": "Xem lại Book Studio",
-        "h_stage": "Dự án đang ở bước nào", "h_progress": "Tiến độ", "h_choices": "Lựa chọn", "h_final": "Sách hoàn chỉnh",
-        "sample_pilot": "Chương dịch thử", "sample_other": "Mẫu bản dịch",
-        "terminal": "Bạn dùng terminal?", "terminal_next": "Lệnh cho bước tiếp theo:", "terminal_refresh": "Tạo lại trang này:",
-        "read_only": "Trang này không bao giờ thay đổi dự án.",
-        "progress": "Đã dịch {t}/{n} đoạn ({p}%), còn {r} đoạn.", "aria": "Đã dịch {p}%",
-        "stale_blocks": "{n} đoạn đã dịch không còn khớp với bản gốc.",
-        "no_coverage": "Chưa có số liệu tiến độ. Hãy nhắn AI chuẩn bị sách trước.",
-        "th": ("Chương", "Đoạn", "Xong"), "excluded": "bỏ qua", "no_text": "không có chữ",
-        "no_documents": "Chưa có chương nào được chuẩn bị.",
-        "states": {"missing": "Chưa dịch", "stale": "Bản gốc đã đổi", "done": "Đã dịch"},
-        "first_blocks": " ({n} đoạn đầu)", "no_sample": "Chưa có đoạn mẫu để hiển thị.",
-        "no_choices": "Chưa ghi lựa chọn nào.",
-        "final": ("File", "Tạo lại vẫn ra đúng file", "Nguyên vẹn", "Chỉnh sửa đã khai báo"), "yes": "có", "no": "không",
-        "integrity": {"pass": "đạt", "not recorded": "chưa ghi"},
-        "matches": "Khớp với lần kiểm tra cuối", "changed": "Đã đổi sau lần kiểm tra cuối: nhắn AI hoàn thiện sách lại",
-        "no_final": "Chưa chạy bước kiểm tra cuối.",
-    },
+# Icon-first, English page (spec 2026-11-29-icon-first-views): stage, counts and badges are icons plus numbers; a
+# sentence appears only where the reader must reply in chat. STAGE_HINTS and next_command stay for the AI.
+ASKS = {
+    "pilot_proposed": "Reply in chat to start the sample.",
+    "pilot_review_required": "Reply in chat: approve the sample or ask for changes.",
 }
-
-
-def _page_language(target_language: str) -> str:
-    return "vi" if target_language.lower().split("-")[0] == "vi" else "en"
 
 
 def _render(context: Mapping[str, Any]) -> str:
     e = lambda value: escape(str(value), quote=True)  # noqa: E731
-    lang = _page_language(context["target_language"])
-    t = PAGE_TEXT[lang]
     stage = context["stage"]
     order = [key for key, _ in STAGES]
     position = order.index(stage) if stage in order else -1
     steps = []
-    for index, key in enumerate(order):
+    for index, (key, label) in enumerate(STAGES):
         css = "current" if index == position else "done" if index < position else ""
-        steps.append(f'<li class="{css}">{e(t["stages"][key])}</li>')
+        word = f"<span>{e(label)}</span>" if index == position else ""
+        steps.append(f'<li class="{css}">{icon(STAGE_VIEW[key][0], label)}{word}</li>')
+    if context["release"] and not context["release"]["current"] and stage in order:
+        # A finished book whose final file changed: the chip says so instead of "Translating".
+        steps[position] = f'<li class="current">{icon("warning", "Changed")}<span>Changed</span></li>'
     if stage == "legacy":
-        steps = [f'<li class="current">{e(t["expert"])}</li>']
+        steps = [f'<li class="current">{icon(*STAGE_VIEW["legacy"])}<span>{STAGE_VIEW["legacy"][1]}</span></li>']
+    ask = ASKS.get(stage)
+    ask_html = f'<p class="ask">{icon("chat", "Reply in chat")}<span>{e(ask)}</span></p>' if ask else ""
+    if context["release"] and not context["release"]["current"]:
+        ask_html = (f'<p class="ask stale">{icon("warning", "Final book changed")}'
+                    f"<span>Final book changed · ask the AI in chat to finish again</span></p>")
 
     coverage = context["coverage"]
     if coverage:
         translated, eligible = coverage.get("translated", 0), coverage.get("eligible", 0)
         percent = _percent(translated, eligible)
         progress = (
-            f'<div class="bar" role="img" aria-label="{e(t["aria"].format(p=percent))}">'
-            f'<span style="width:{percent}%"></span></div>'
-            f"<p>{e(t['progress'].format(t=translated, n=eligible, p=percent, r=coverage.get('remaining', 0)))}</p>"
+            f'<div class="bar" role="img" aria-label="{percent}% translated"><span style="width:{percent}%"></span></div>'
+            f'<p class="count" title="{e(translated)} of {e(eligible)} passages translated">'
+            f"<strong>{e(translated)} / {e(eligible)}</strong> <span class=\"muted\">{percent}%</span></p>"
         )
         if coverage.get("source_hash_mismatches"):
-            progress += f'<p class="badge stale">{e(t["stale_blocks"].format(n=coverage["source_hash_mismatches"]))}</p>'
+            count = coverage["source_hash_mismatches"]
+            progress += f'<p class="stale">{icon("warning", "Source changed")}<span>{e(count)}</span></p>'
     else:
-        progress = f'<p class="empty">{e(t["no_coverage"])}</p>'
+        progress = f'<p class="ask">{icon("chat", "Reply in chat")}<span>Ask the AI in chat to prepare the book.</span></p>'
+
+    def doc_state(doc: Mapping[str, Any]) -> str:
+        if doc["excluded"]:
+            return icon("excluded", "Skipped")
+        if doc["blocks"] and doc["translated"] >= doc["blocks"]:
+            return icon("check", "Translated")
+        return icon("partial", "In progress") if doc["translated"] else icon("empty", "Not started")
 
     rows = "".join(
-        f"<tr><td>{e(doc['title'] or doc['path'])}<div class=\"tag\">{e(doc['path'])}</div></td>"
-        f"<td class=\"num\">{e(t['excluded']) if doc['excluded'] else e(t['no_text']) if not doc['blocks'] else str(doc['translated']) + ' / ' + str(doc['blocks'])}</td>"
-        f"<td class=\"num\">{'' if doc['excluded'] else '—' if not doc['blocks'] else str(_percent(doc['translated'], doc['blocks'])) + '%'}</td></tr>"
+        f'<tr><td class="state{" ok" if doc["blocks"] and not doc["excluded"] and doc["translated"] >= doc["blocks"] else ""}">{doc_state(doc)}</td>'
+        f"<td title=\"{e(doc['path'])}\">{e(doc['title'] or doc['path'])}</td>"
+        f"<td class=\"num\">{'—' if doc['excluded'] or not doc['blocks'] else str(doc['translated']) + ' / ' + str(doc['blocks'])}</td></tr>"
         for doc in context["documents"]
     )
-    head = "".join(('<th class="num">' if i else "<th>") + f"{e(label)}</th>" for i, label in enumerate(t["th"]))
-    documents = (
-        f"<table><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table>"
-        if rows
-        else f'<p class="empty">{e(t["no_documents"])}</p>'
-    )
+    documents = f"<table><tbody>{rows}</tbody></table>" if rows else '<p class="empty">—</p>'
 
-    badges = {"missing": "missing", "stale": "stale", "done": "ok"}
+    states = {"missing": ("empty", "Not translated yet", "missing"), "stale": ("warning", "Source changed", "stale"),
+              "done": ("check", "Translated", "ok")}
     pairs = []
-    for pair in context["pairs"]:
-        css, label = badges[pair["state"]], t["states"][pair["state"]]
-        translation = (
-            f"<p>{e(pair['translation'])}</p>" if pair["translation"] else f'<p class="empty">{e(t["states"]["missing"])}</p>'
-        )
+    for number, pair in enumerate(context["pairs"], 1):
+        name, label, css = states[pair["state"]]
+        translation = f"<p>{e(pair['translation'])}</p>" if pair["translation"] else '<p class="empty">—</p>'
         pairs.append(
-            f'<div class="pair"><div><span class="tag">#{e(pair["index"])} · {e(pair["role"])}</span>'
+            f'<div class="pair"><div><span class="tag">#{number}</span>'
             f'<p lang="{e(context["source_language"])}">{e(pair["source"])}</p></div>'
-            f'<div><span class="tag">{e(context["target_language"])}</span>'
-            f'<span class="badge {css}">{e(label)}</span>'
+            f'<div><span class="badge {css}">{icon(name, label)}</span>'
             f'<div lang="{e(context["target_language"])}">{translation}</div></div></div>'
         )
-    sample_title = t["sample_pilot"] if context["is_pilot"] else t["sample_other"]
-    first = t["first_blocks"].format(n=SAMPLE_BLOCK_LIMIT) if len(context["pairs"]) >= SAMPLE_BLOCK_LIMIT else ""
+    langs = (f'<div class="langs" aria-hidden="true" title="{e(context["sample_document"])}"><span>{e(context["source_language"])}</span>'
+             f'<span>{e(context["target_language"])}</span></div>')
+    first = f" · {SAMPLE_BLOCK_LIMIT}" if len(context["pairs"]) >= SAMPLE_BLOCK_LIMIT else ""
     sample = (
-        f"<p class=\"muted\">{e(context['sample_document'])}{e(first)}</p>" + "".join(pairs)
+        langs + "".join(pairs)
         if pairs
-        else f'<p class="empty">{e(t["no_sample"])}</p>'
+        else '<p class="empty">—</p>'
     )
 
     choices = "".join(f"<dt>{e(key.replace('_', ' '))}</dt><dd>{e(value)}</dd>" for key, value in context["choices"])
 
+    yes_no = lambda flag, what: icon("check", f"{what}: yes") if flag else icon("cross", f"{what}: no")  # noqa: E731
     release = context["release"]
     if release:
-        state = "ok" if release["current"] else "stale"
-        text = t["matches"] if release["current"] else t["changed"]
-        output, reproducible, integrity, edits = t["final"]
+        state = (
+            f'<p class="badge ok">{icon("done", "Matches the final check")}<span>Matches the final check</span></p>'
+            if release["current"]
+            else f'<p class="badge stale">{icon("warning", "Changed")}<span>Changed since the final check</span></p>'
+        )
         final = (
-            f"<dl><dt>{e(output)}</dt><dd>{e(release['output'])}</dd><dt>{e(reproducible)}</dt><dd>{e(t['yes'] if release['reproducible'] is True else t['no'])}</dd>"
-            f"<dt>{e(integrity)}</dt><dd>{e(t['integrity'].get(release['integrity'], release['integrity']))}</dd><dt>{e(edits)}</dt><dd>{e(release['edits'])}</dd><dt>SHA-256</dt><dd><code>{e(release['sha256'])}</code>"
-            f'<span class="badge {state}">{e(text)}</span></dd></dl>'
+            f"{state}<dl class=\"final\"><dt>{icon('file', 'Output')}</dt><dd>{e(release['output'])}</dd>"
+            f"<dt>{icon('refresh', 'Reproducible')}</dt><dd>{yes_no(release['reproducible'] is True, 'Reproducible')}</dd>"
+            f"<dt>{icon('shield', 'Integrity')}</dt><dd>{yes_no(release['integrity'] == 'pass', 'Integrity')}</dd>"
+            f"<dt>{icon('edits', 'Declared edits')}</dt><dd>{e(release['edits'])}</dd>"
+            f"<dt>SHA-256</dt><dd><code>{e(release['sha256'])}</code></dd></dl>"
         )
     else:
-        final = f'<p class="empty">{e(t["no_final"])}</p>'
+        final = '<p class="empty">—</p>'
 
+    head = lambda name, label: f'<h2>{icon(name, label)}<span>{e(label)}</span></h2>'  # noqa: E731
     return f"""<!doctype html>
-<html lang="{lang}"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">
 <meta name="referrer" content="no-referrer">
-<title>{e(context['title'])} · {e(t['title_suffix'])}</title><style>{STYLE}</style></head>
+<title>{e(context['title'])} · Book Studio</title><style>{STYLE}</style></head>
 <body><main>
-<p class="muted">{e(t['header'])}</p>
+<p class="brand">{icon('shield', 'Private, generated on this computer, read-only')}<span>BOOK STUDIO</span></p>
 <h1>{e(context['title'])}</h1>
 <p class="muted">{e(context['source_name'])} · {e(context['source_language'])} → {e(context['target_language'])} · {e(context['output_mode'])}</p>
-<section aria-labelledby="h-stage"><h2 id="h-stage">{e(t['h_stage'])}</h2>
-<ol class="steps">{''.join(steps)}</ol>
-<p class="next">{e(t['hints'].get(stage, ''))}</p></section>
-<section aria-labelledby="h-progress"><h2 id="h-progress">{e(t['h_progress'])}</h2>{progress}{documents}</section>
-<section aria-labelledby="h-sample"><h2 id="h-sample">{e(sample_title)}</h2>{sample}</section>
-<section aria-labelledby="h-choices"><h2 id="h-choices">{e(t['h_choices'])}</h2>
-{'<dl>' + choices + '</dl>' if choices else '<p class="empty">' + e(t['no_choices']) + '</p>'}</section>
-<section aria-labelledby="h-final"><h2 id="h-final">{e(t['h_final'])}</h2>{final}</section>
-<details class="terminal"><summary>{e(t['terminal'])}</summary>
-<p class="muted">{e(t['terminal_next'])}</p><pre>{e(context['next_command'])}</pre>
-<p class="muted">{e(t['terminal_refresh'])} <code>{e('bookstudio review ' + context['project_arg'])}</code></p></details>
-<p class="muted">{e(t['read_only'])}</p>
+<section aria-label="Stage"><ol class="steps">{''.join(steps)}</ol>{progress}{ask_html}</section>
+<section>{head('book', 'Chapters')}{documents}</section>
+<section>{head('review', 'Sample')}{sample}</section>
+<details class="choices"><summary>{icon('choices', 'Choices')}<span>Choices</span></summary>
+{'<dl>' + choices + '</dl>' if choices else '<p class="empty">—</p>'}</details>
+<section>{head('done', 'Final book')}{final}</section>
+<details class="terminal"><summary>{icon('terminal', 'Terminal')}<span>Terminal</span></summary>
+<pre>{e(context['next_command'])}</pre><pre>{e('bookstudio review ' + context['project_arg'])}</pre></details>
 </main></body></html>
 """
 

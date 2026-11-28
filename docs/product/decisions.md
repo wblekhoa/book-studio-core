@@ -11,6 +11,18 @@ tags: [area/translation, area/book, area/security, area/release, stack/python, s
 
 # Book Studio Core — Decisions (append-only, newest first)
 
+## 2026-11-29 · Views are icon-first English for every book (supersedes the same-day Vietnamese views)
+
+- **Owner request** (paraphrased): the UI should be English, with the least text and as many icons as possible, because
+  the product is for international readers and long English text is unfriendly to people who do not read it.
+- **Decision**: the progress line, the Codex panel and `reports/review.html` drop the per-language tables. Status,
+  counts, stage and badges are an icon (inline SVG with an English `aria-label`; WGL4 glyphs on the terminal
+  line) plus a number or one word. One sentence appears only for sample proposed, sample ready, updates unavailable
+  and final file changed. Kept from the entry below: the folded command on the review page. JSON for the AI unchanged.
+- **Evidence**: spec `specs/2026-11-29-icon-first-views.md`; `src/bookstudio/icons.py`, `review.py`, `chat_ui.py`,
+  `plugins/book-studio/hooks/chat-view.js`; `tests/test_review.py` (BSC-REVIEW-001, 007, 009); `evals/chat-view.test.ts`.
+- **Reversal**: a new entry here; the icon set lives in one file.
+
 ## 2026-11-29 · Views speak the book's target language; the review page folds its command
 
 - **Context**: the owner's readers are Vietnamese and mostly never open a terminal, yet the progress line, the Codex

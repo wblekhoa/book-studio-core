@@ -5,7 +5,7 @@ product: book-studio-core
 title: "Book Studio Core — Review page (logic)"
 status: active
 updated: 2026-11-29
-summary: "Rules for bookstudio review: write a read-only, escaped, script-free reports/review.html with stage, progress, sample source beside translation, a chat hint in the book's language and a folded next command, showing Finished only while final.epub matches the release receipt."
+summary: "Rules for bookstudio review: write a read-only, escaped, script-free reports/review.html with stage, progress, sample source beside translation, icon-first English status, a chat sentence only when the reader must reply, and a folded next command, showing Finished only while final.epub matches the release receipt."
 tags: [area/translation, area/security, stack/python, surface/cli, surface/web]
 reqPrefix: BSC-REVIEW
 relations:
@@ -33,7 +33,7 @@ the test named in Evidence.
 
 | REQ-ID         | Rule (behaviour-changing)                                                                                                                                                                                       | Status | Evidence (code path or test)                                                                          |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------- |
-| BSC-REVIEW-001 | `bookstudio review PROJECT` writes `reports/review.html`. The page shows each sample block's source and its translation side by side, the recorded choices, a hint saying what to tell the AI in chat, and the next command inside a folded "Using a terminal?" section, never in the visible text. | live   | `tests/test_review.py` (`test_pilot_review_page_shows_source_and_translation_side_by_side`)           |
+| BSC-REVIEW-001 | `bookstudio review PROJECT` writes `reports/review.html`. The page shows each sample block's source and its translation side by side, the recorded choices, a hint saying what to tell the AI in chat, and the next command inside a folded "Terminal" section, never in the visible text. | live   | `tests/test_review.py` (`test_pilot_review_page_shows_source_and_translation_side_by_side`)           |
 | BSC-REVIEW-002 | Review is read-only for lifecycle state. Every project file outside `reports/` keeps its exact bytes.                                                                                                          | live   | `tests/test_review.py` (`test_review_is_read_only_for_lifecycle_state`)                               |
 | BSC-REVIEW-003 | All book text is HTML-escaped. The page carries a `default-src 'none'` Content-Security-Policy, has no script, loads no external resource, and contains no absolute local path.                             | live   | `tests/test_review.py` (`test_book_text_is_escaped_and_page_is_self_contained`)                       |
 | BSC-REVIEW-004 | A proposed sample lists its untranslated target blocks and points to `pilot approve`.                                                                                                                          | live   | `tests/test_review.py` (`test_proposed_pilot_page_lists_untranslated_targets_and_approve_command`)    |
@@ -41,7 +41,7 @@ the test named in Evidence.
 | BSC-REVIEW-006 | A missing project fails with a stable JSON error code.                                                                                                                                                          | live   | `tests/test_review.py` (`test_missing_project_fails_with_stable_code`)                                |
 | BSC-REVIEW-007 | The page shows "Finished" only while `output/final.epub` matches the SHA-256 in `reports/release.json`. A changed output falls back to the full-book stage and points to `finish`.                         | live   | `tests/test_review.py` (`test_finished_page_reports_gate_and_detects_changed_output`)                 |
 | BSC-REVIEW-008 | An invalid translation cache fails `review` with its stable error code instead of rendering a page with zero progress. | live | `tests/test_review.py` (`test_invalid_cache_fails_review_instead_of_rendering_zero_progress`) |
-| BSC-REVIEW-009 | Page text follows the target language: Vietnamese when `target_language` is `vi` or `vi-*`, English otherwise, with a matching `<html lang>`. The `status`/`review` JSON (`next_command`, `hint`) stays English because the AI reads it. | live | `tests/test_review.py` (`test_page_speaks_english_for_a_non_vietnamese_target_and_keeps_commands_folded`, `test_pilot_review_page_shows_source_and_translation_side_by_side`, `test_regional_vietnamese_code_gets_the_vietnamese_page`) |
+| BSC-REVIEW-009 | The page is English and icon-first for every target language (`<html lang="en">`): status, counts and badges are an inline SVG icon (English `aria-label`) plus a number or one word; a sentence appears only when the reader must reply in chat or the final file changed. The `status`/`review` JSON (`next_command`, `hint`) is unchanged because the AI reads it. | live | `tests/test_review.py` (`test_page_is_icon_first_english_and_keeps_commands_folded`, `test_terminal_line_uses_the_shared_stage_words`, `test_pilot_review_page_shows_source_and_translation_side_by_side`, `test_finished_page_reports_gate_and_detects_changed_output`) |
 
 ## States and transitions
 
@@ -69,6 +69,7 @@ The page reflects the pilot lifecycle; it never moves it.
 
 ## Change log
 
+- 2026-11-29: BSC-REVIEW-009 now icon-first English for every book (supersedes the Vietnamese page the same day).
 - 2026-11-29: BSC-REVIEW-001 (command folded, chat hint visible), BSC-REVIEW-009 (page language).
 - 2026-11-02: BSC-REVIEW-008 (review no longer hides an invalid cache).
 - 2026-10-13: created with BSC-REVIEW-001…007.

@@ -11,8 +11,8 @@ test('Book Studio progress is drawn in the conversation on terminal and desktop'
   for (const surface of ['terminal', 'desktop'] as const) {
     const ui = await $.ui.mount({ plugin: 'book-studio', component: 'AbovePrompt', surface,
       viewport: { columns: 100, rows: 30 }, props: {} })
-    expect(await ui.find({ type: 'Text', text: /4 \/ 8/ })).toBeDefined()
-    expect(await ui.find({ type: 'Text', text: /sample is ready/i })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /███░░░ 4\/8/ })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /● Sample ready · Reply in chat/ })).toBeDefined()
     await ui.unmount()
   }
 })
@@ -33,7 +33,7 @@ test('refresh failure preserves completed tool output and marks the snapshot una
   await clock.advance(6000)
   const ui = await $.ui.mount({ plugin: 'book-studio', component: 'AbovePrompt', surface: 'terminal',
     viewport: { columns: 100, rows: 30 }, props: {} })
-  expect(await ui.find({ type: 'Text', text: /updates unavailable/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /Updates unavailable/ })).toBeDefined()
   await ui.unmount()
 })
 
@@ -49,7 +49,7 @@ test('switching from a finished book refreshes the newly selected project', asyn
   await $.tool.call({ tool: 'mcp__book_studio__status', project: 'b' })
   const ui = await $.ui.mount({ plugin: 'book-studio', component: 'AbovePrompt', surface: 'desktop',
     viewport: { columns: 100, rows: 30 }, props: {} })
-  expect(await ui.find({ type: 'Text', text: /Book B.*0 \/ 8/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /Book B.*0\/8/ })).toBeDefined()
   await ui.unmount()
 })
 
@@ -73,7 +73,7 @@ test('a delayed refresh from an earlier project cannot overwrite the current pro
   await first
   const ui = await $.ui.mount({ plugin: 'book-studio', component: 'AbovePrompt', surface: 'desktop',
     viewport: { columns: 100, rows: 30 }, props: {} })
-  expect(await ui.find({ type: 'Text', text: /Book B.*0 \/ 8/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /Book B.*0\/8/ })).toBeDefined()
   await ui.unmount()
 })
 
@@ -96,7 +96,7 @@ test('a delayed poll cannot rewind newer progress for the same project', async (
   releaseOld(); await first
   const ui = await $.ui.mount({ plugin: 'book-studio', component: 'AbovePrompt', surface: 'desktop',
     viewport: { columns: 100, rows: 30 }, props: {} })
-  expect(await ui.find({ type: 'Text', text: /4 \/ 8/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /4\/8/ })).toBeDefined()
   await ui.unmount()
 })
 
@@ -108,21 +108,8 @@ test('progress is drawn when the host gives the MCP result as JSON text', async 
   await $.tool.call({ tool: 'mcp__plugin_book-studio_book-studio__view', project: '/synthetic/project' })
   const ui = await $.ui.mount({ plugin: 'book-studio', component: 'AbovePrompt', surface: 'terminal',
     viewport: { columns: 100, rows: 30 }, props: {} })
-  expect(await ui.find({ type: 'Text', text: /4 \/ 6/ })).toBeDefined()
-  expect(await ui.find({ type: 'Text', text: /Translating the book/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /4\/6/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /► Translating/ })).toBeDefined()
   await ui.unmount()
 })
 
-// BSC-CHAT-005: a book translated into Vietnamese gets the line in Vietnamese.
-test('progress line speaks Vietnamese when the book targets vi', async ($, on) => {
-  on('tool.call', () => ({ result: JSON.stringify({ status: 'pass', schema_version: 1, view: {
-    title: 'Synthetic book', stage: 'pilot_review_required', target_language: 'vi',
-    coverage: { translated: 4, eligible: 6, remaining: 2 } } }) }))
-  on('ui.render', () => ({ type: 'Text', props: {}, children: ['original host'] }))
-  await $.tool.call({ tool: 'mcp__plugin_book-studio_book-studio__view', project: '/synthetic/project' })
-  const ui = await $.ui.mount({ plugin: 'book-studio', component: 'AbovePrompt', surface: 'terminal',
-    viewport: { columns: 100, rows: 30 }, props: {} })
-  expect(await ui.find({ type: 'Text', text: /4 \/ 6 đoạn/ })).toBeDefined()
-  expect(await ui.find({ type: 'Text', text: /Bản dịch thử đã xong · tiếp tục trong chat/ })).toBeDefined()
-  await ui.unmount()
-})

@@ -5,14 +5,13 @@ let refreshing = null
 let unavailable = false
 let revision = 0
 
-const EN = { passages: 'passages', continue: 'continue in chat', inProgress: 'Book in progress',
-  unavailable: 'Progress updates unavailable. Ask the AI to check the project.',
-  stages: { pilot_proposed: 'Sample proposed', pilot_active: 'Translating the sample',
-    pilot_review_required: 'Your sample is ready', full_active: 'Translating the book', finished: 'Your book is ready' } }
-const VI = { passages: 'đoạn', continue: 'tiếp tục trong chat', inProgress: 'Sách đang được dịch',
-  unavailable: 'Chưa cập nhật được tiến độ. Nhắn AI kiểm tra dự án.',
-  stages: { pilot_proposed: 'Đề xuất dịch thử', pilot_active: 'Đang dịch thử',
-    pilot_review_required: 'Bản dịch thử đã xong', full_active: 'Đang dịch cả sách', finished: 'Sách đã xong' } }
+// Icon-first, English: one glyph + one word per stage; a sentence only when the reader must reply.
+// Glyphs from the WGL4 set (in Consolas, Cascadia and every default Windows console font); words match the
+// review page and the panel (src/bookstudio/icons.py STAGE_VIEW).
+const STAGES = { pilot_proposed: ['○', 'Sample proposed', true], pilot_active: ['►', 'Sample', false],
+  pilot_review_required: ['●', 'Sample ready', true], full_active: ['►', 'Translating', false],
+  finished: ['√', 'Done', false], legacy: ['►', 'Expert project', false] }
+const meter = (done, total) => { const n = total ? Math.round(6 * done / total) : 0; return '█'.repeat(n) + '░'.repeat(6 - n) }
 
 // Claude Code hands a hook an MCP result as JSON text; `$.mcp.call` returns the SDK object.
 function parse(text) { try { return JSON.parse(text) } catch { return null } }
@@ -68,12 +67,10 @@ export function register(on) {
     if (!current) return original
     const { Box, Text } = $.ui.resolve(e)
     const c = current.coverage
-    // The line speaks the book's target language when we have its words (vi), English otherwise.
-    const t = /^vi\b/i.test(current.target_language || '') ? VI : EN
-    const stage = t.stages[current.stage] || t.inProgress
+    const [glyph, word, waiting] = STAGES[current.stage] || STAGES.legacy
     return Box({ flexDirection: 'column', children: [original,
-      Text({ children: [`Book Studio · ${current.title || current.project} · ${c.translated} / ${c.eligible} ${t.passages}`], dimColor: true }),
-      Text({ children: [unavailable ? t.unavailable : `${stage} · ${t.continue}`] })
+      Text({ children: [`Book Studio · ${current.title || current.project}  ${meter(c.translated, c.eligible)} ${c.translated}/${c.eligible}`], dimColor: true }),
+      Text({ children: [unavailable ? '! Updates unavailable · ask in chat' : `${glyph} ${word}${waiting ? ' · Reply in chat' : ''}`] })
     ] })
   })
 }

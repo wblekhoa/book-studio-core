@@ -1,0 +1,34 @@
+@page {
+  margin: 0.5em;
+}
+
+p {
+  orphans: 2;
+  widows: 2;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+
+h1, h2, h3 {
+  page-break-after: avoid;
+  break-after: avoid;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+sup {
+  line-height: 0;
+}
+
+nav ol {
+  list-style: none;
+  padding-left: 0;
+}

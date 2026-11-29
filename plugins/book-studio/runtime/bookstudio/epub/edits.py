@@ -23,7 +23,10 @@ _OPERATION_KEYS = {
     "replace_text": ({"op", "member", "find", "replace", "count"}, {"note"}),
     "replace_member": ({"op", "member", "base_sha256", "from", "sha256"}, {"note"}),
     "add_member": ({"op", "member", "from", "sha256"}, {"note"}),
+    "apply_profile": ({"op", "profile"}, {"note"}),
 }
+_PROFILES = {"kindle"}
+PROFILE_MARKER = "/* book-studio profile: {name} */"
 _MARKUP_SUFFIXES = (".xhtml", ".html", ".htm", ".xml", ".opf", ".ncx", ".svg")
 _SHA256 = re.compile(r"[0-9a-f]{64}")
 _WINDOWS_RESERVED = frozenset({"CON", "PRN", "AUX", "NUL", *(f"COM{n}" for n in range(1, 10)), *(f"LPT{n}" for n in range(1, 10))})
@@ -37,7 +40,7 @@ def _schema(message: str) -> BookStudioError:
     return _fail(
         "EDITS_SCHEMA_INVALID",
         message,
-        "Fix edits.json: schema_version 1 and only replace_text, replace_member or add_member operations.",
+        "Fix edits.json: schema_version 1 and only replace_text, replace_member, add_member or apply_profile operations (profile: kindle).",
     )
 
 
@@ -86,10 +89,14 @@ def load_edits(config: ProjectConfig) -> tuple[list[dict[str, Any]], str | None]
         keys = set(operation)
         if not required <= keys or keys - required - optional:
             raise _schema(f"Operation {index} ({kind}) must use exactly the keys {sorted(required)} plus optional note.")
-        _safe_member(operation["member"])
+        if kind != "apply_profile":
+            _safe_member(operation["member"])
         if "note" in operation and type(operation["note"]) is not str:
             raise _schema(f"Operation {index} note must be text.")
-        if kind == "replace_text":
+        if kind == "apply_profile":
+            if operation["profile"] not in _PROFILES:
+                raise _schema(f"Operation {index} names an unknown profile: {operation['profile']!r}.")
+        elif kind == "replace_text":
             if (
                 type(operation["find"]) is not str
                 or not operation["find"]
@@ -211,6 +218,23 @@ def _markup_members(members: list[tuple[zipfile.ZipInfo, bytes]]) -> set[str]:
     return names
 
 
+def _apply_profile(members: list[tuple[zipfile.ZipInfo, bytes]], name: str) -> None:
+    """Append the shipped profile CSS to every .css member that does not already carry its marker."""
+    marker = PROFILE_MARKER.format(name=name)
+    css = (Path(__file__).resolve().parent.parent / "profiles" / f"{name}.css").read_text(encoding="utf-8")
+    block = f"\n{marker}\n{css}"
+    for position, (info, data) in enumerate(members):
+        if not info.filename.lower().endswith(".css"):
+            continue
+        try:
+            text = data.decode("utf-8")
+        except UnicodeDecodeError as error:
+            raise _schema(f"apply_profile targets a non-UTF-8 css member: {info.filename}") from error
+        if marker in text:
+            continue
+        members[position] = (info, (text.rstrip("\n") + "\n" + block).encode("utf-8"))
+
+
 def apply_edits(
     config: ProjectConfig,
     members: list[tuple[zipfile.ZipInfo, bytes]],
@@ -221,8 +245,10 @@ def apply_edits(
     result = list(members)
     touched: set[str] = set()
     for number, operation in enumerate(operations):
-        member = operation["member"]
         kind = operation["op"]
+        if kind == "apply_profile":
+            continue
+        member = operation["member"]
         if kind == "add_member":
             if member in index:
                 raise _fail(
@@ -269,6 +295,9 @@ def apply_edits(
             data = text.replace(operation["find"], operation["replace"]).encode("utf-8")
         result[index[member]] = (info, data)
         touched.add(member)
+    for operation in operations:
+        if operation["op"] == "apply_profile":
+            _apply_profile(result, operation["profile"])
     markup = _markup_members(result)
     for member in sorted(touched & markup):
         _check_markup(member, result[index[member]][1])

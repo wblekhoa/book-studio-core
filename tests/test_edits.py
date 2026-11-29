@@ -170,6 +170,31 @@ class DeclaredEditsTests(unittest.TestCase):
         self._edits([{"op": "replace_text", "member": CHAPTER, "find": "<section", "replace": '<section onclick="x()"', "count": 1}])
         self._assert_build_fails("EDITS_UNSAFE_MARKUP")
 
+    # BSC-EDIT-PROFILE-001
+    def test_kindle_profile_is_appended_once_to_each_css_member(self) -> None:
+        marker = "/* book-studio profile: kindle */"
+        self._edits([{"op": "apply_profile", "profile": "kindle"}, {"op": "apply_profile", "profile": "kindle", "note": "twice"}])
+        code, built = self._cli("build", str(self.project))
+        self.assertEqual(0, code, built)
+        self.assertEqual(2, built["edits"]["applied"])
+        with zipfile.ZipFile(self.project / "output/build.epub") as archive:
+            css = [name for name in archive.namelist() if name.endswith(".css")]
+            self.assertIn(CSS, css)
+            for name in css:
+                text = archive.read(name).decode("utf-8")
+                self.assertEqual(1, text.count(marker), name)
+                self.assertTrue(text.startswith(self.base[name].decode("utf-8").rstrip("\n")), name)
+        first = (self.project / "output/build.epub").read_bytes()
+        (self.project / "output/build.epub").unlink()
+        code, built = self._cli("build", str(self.project))
+        self.assertEqual(0, code, built)
+        self.assertEqual(_sha(first), _sha((self.project / "output/build.epub").read_bytes()))
+
+    # BSC-EDIT-PROFILE-001
+    def test_unknown_profile_is_rejected(self) -> None:
+        self._edits([{"op": "apply_profile", "profile": "nook"}])
+        self._assert_build_fails("EDITS_SCHEMA_INVALID")
+
     # BSC-EDIT-007
     def test_schema_and_member_rules(self) -> None:
         self._edits([{"op": "delete_member", "member": CSS}])

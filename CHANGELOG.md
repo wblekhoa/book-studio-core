@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `edits.json` op `apply_profile` (`kindle`): appends generic Kindle reflow CSS to every `.css` member behind a marker
+  comment, once and deterministically; book-specific CSS stays in the book's own edits (BSC-EDIT-PROFILE-001).
 - Final-EPUB audit moved into the engine: `bookstudio audit-final PROJECT` and MCP tool `audit_final` (15 tools) write
   `reports/final-audit.json`; `finish` runs it after the build and reports `audit` as a warning only (exit code and
   `release.json` unchanged). The skill script `audit_final_epub.py` is removed.

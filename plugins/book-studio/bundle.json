@@ -2,7 +2,7 @@
   "schema_version": 1,
   "sha256": {
     "LICENSE": "2d170c7a5c19e55fae8fa953edfb3f2e966de5d25364dc73f926f7c1f9737a1d",
-    "runtime/bookstudio/__init__.py": "1be26476e23bd7a0966bb0f60f0bb898f617c63fdd9692b98cc6ab343b2401b6",
+    "runtime/bookstudio/__init__.py": "e6964b2c7178e5b198a896e38cdedef7003389521a8c2b9b7e02655b285b2531",
     "runtime/bookstudio/__main__.py": "dc25b97daf2d1bbec526a3d70cdb9af50b8fb9579ceebe6288b83effeaad743f",
     "runtime/bookstudio/chat_ui.py": "35c131650664a85f82e2e52c1214a6fea98ccdc1dc262b3765f9efaef3257fa4",
     "runtime/bookstudio/cli.py": "6acbfc6629aad2280bc822ec3072c2721e2ad8970a1dc22dc2d34f6f964375b0",

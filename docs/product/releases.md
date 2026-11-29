@@ -4,8 +4,8 @@ type: release
 product: book-studio-core
 title: "Book Studio Core — Releases"
 status: active
-updated: 2026-11-25
-summary: "Published Book Studio Core releases, newest first: 0.5.1 the skill asks before installing Python and before the full run, 0.5.0 other AI hosts, Windows and a skill-only install, 0.4.0 chat-first workflow with in-host progress views, 0.3.1 inline-markup hints in packets, 0.3.0 Claude Code plus Codex plugin, 0.2.0 Codex plugin with hardened edits for macOS and Linux, and the unpublished 0.1.0 initial source tree."
+updated: 2026-11-29
+summary: "Published Book Studio Core releases, newest first: 0.5.2 WAVE-styled icon-first views, final-EPUB audit and Kindle profile, 0.5.1 the skill asks before installing Python and before the full run, 0.5.0 other AI hosts, Windows and a skill-only install, 0.4.0 chat-first workflow with in-host progress views, 0.3.1 inline-markup hints in packets, 0.3.0 Claude Code plus Codex plugin, 0.2.0 Codex plugin with hardened edits for macOS and Linux, and the unpublished 0.1.0 initial source tree."
 tags: [area/release, stack/python, surface/cli]
 relations:
   presentedBy: [github:wblekhoa/book-studio-core/releases]
@@ -17,6 +17,16 @@ Source of truth for details: `CHANGELOG.md` (repo root) and `gh release list -R 
 
 `CONTRIBUTING.md` keeps package-index publication a separate maintainer decision. Add an entry here only when a
 release is actually published, never ahead of it.
+
+## 0.5.2 · 2026-11-29 (tag `v0.5.2`, GitHub Release)
+
+- **What changed for users**: the progress line, Codex panel and review page are icon-first English, and the panel
+  and review page use WAVE's look with a blue accent; chapter rows show a progress ring; the progress line now shows
+  in a live Claude Code session; `finish` runs an advisory final-EPUB audit (also `bookstudio audit-final`, MCP
+  `audit_final`); `edits.json` can apply a generic Kindle profile (`apply_profile`); the plugin re-launches itself
+  with a newer Python when started by 3.9; `translate` asks a pace after the accepted sample.
+- **REQ-IDs shipped**: BSC-WAVE-001..003, BSC-EDIT-PROFILE-001, BSC-HOST-010.
+- **Known gaps**: icons are project-drawn until WAVE ships an open-licence set; not run on a real Windows host.
 
 ## 0.5.1 · 2026-11-25 (tag `v0.5.1`, GitHub Release)
 

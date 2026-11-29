@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.2 - 2026-11-29
 
 - `edits.json` op `apply_profile` (`kindle`): puts generic Kindle reflow CSS, behind a marker, before every `.css` member's own rules (book rules win)
   comment, once and deterministically; book-specific CSS stays in the book's own edits (BSC-EDIT-PROFILE-001).

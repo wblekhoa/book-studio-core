@@ -11,7 +11,7 @@ from typing import Any, Mapping
 
 from .config import ProjectConfig, atomic_write_text
 from .errors import BookStudioError
-from .icons import STAGE_VIEW, icon
+from .icons import STAGE_VIEW, chapter_state, icon
 from .pilot import pilot_receipt
 from .translation.cache import load_cache
 from .translation.coverage import coverage_receipt
@@ -233,11 +233,7 @@ def _render(context: Mapping[str, Any]) -> str:
         progress = f'<p class="ask">{icon("chat", "Reply in chat")}<span>Ask the AI in chat to prepare the book.</span></p>'
 
     def doc_state(doc: Mapping[str, Any]) -> str:
-        if doc["excluded"]:
-            return icon("excluded", "Skipped")
-        if doc["blocks"] and doc["translated"] >= doc["blocks"]:
-            return icon("check", "Translated")
-        return icon("partial", "In progress") if doc["translated"] else icon("empty", "Not started")
+        return chapter_state(doc["translated"], doc["blocks"], doc["excluded"])
 
     rows = "".join(
         f'<tr><td class="state{" ok" if doc["blocks"] and not doc["excluded"] and doc["translated"] >= doc["blocks"] else ""}">{doc_state(doc)}</td>'

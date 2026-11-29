@@ -38,6 +38,25 @@ STAGE_VIEW: dict[str, tuple[str, str]] = {
 }
 
 
+# A chapter's progress as a ring that fills clockwise (track = 0%, full green circle + check = done).
+RING = ('<svg class="icon ring" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke-width="3" '
+        'stroke-linecap="round" role="img" aria-label="{label}"><title>{label}</title>'
+        '<circle cx="12" cy="12" r="8" style="stroke:var(--icon-color-neutral-secondary);opacity:.4"/>'
+        '<circle cx="12" cy="12" r="8" pathLength="100" stroke-dasharray="{pct} 100" transform="rotate(-90 12 12)" '
+        'style="stroke:var(--fill-info-default)"/></svg>')
+
+
+def chapter_state(translated: int, blocks: int, excluded: bool) -> str:
+    """One icon per chapter row: skipped, done, or a progress ring with its percentage as the accessible name."""
+    if excluded:
+        return icon("excluded", "Skipped")
+    if blocks and translated >= blocks:
+        return icon("done", "Translated")
+    pct = round(100 * translated / blocks) if blocks else 0
+    label = f"{pct}% translated" if translated else "Not started"
+    return RING.format(label=label, pct=pct if translated else 0)
+
+
 def icon(name: str, label: str) -> str:
     """One accessible inline SVG; the English label is its name for screen readers and its hover title."""
     text = escape(label, quote=True)

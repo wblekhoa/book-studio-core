@@ -171,7 +171,7 @@ class DeclaredEditsTests(unittest.TestCase):
         self._assert_build_fails("EDITS_UNSAFE_MARKUP")
 
     # BSC-EDIT-PROFILE-001
-    def test_kindle_profile_is_appended_once_to_each_css_member(self) -> None:
+    def test_kindle_profile_goes_once_before_each_css_members_own_rules(self) -> None:
         marker = "/* book-studio profile: kindle */"
         self._edits([{"op": "apply_profile", "profile": "kindle"}, {"op": "apply_profile", "profile": "kindle", "note": "twice"}])
         code, built = self._cli("build", str(self.project))
@@ -183,7 +183,9 @@ class DeclaredEditsTests(unittest.TestCase):
             for name in css:
                 text = archive.read(name).decode("utf-8")
                 self.assertEqual(1, text.count(marker), name)
-                self.assertTrue(text.startswith(self.base[name].decode("utf-8").rstrip("\n")), name)
+                own = self.base[name].decode("utf-8").strip().splitlines()[-1]  # the member's last own rule
+                self.assertLess(text.index(marker), text.index(own), name)  # the book's rules come last and win
+                self.assertTrue(text.rstrip().endswith(own), name)
         first = (self.project / "output/build.epub").read_bytes()
         (self.project / "output/build.epub").unlink()
         code, built = self._cli("build", str(self.project))

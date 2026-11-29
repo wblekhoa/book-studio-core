@@ -13,7 +13,7 @@
     "runtime/bookstudio/epub/__init__.py": "8d607cfb7e005895754ebbe25eb6e655342075fa4afc0b4f95300d9f2cf6a376",
     "runtime/bookstudio/epub/archive.py": "f55f6318ad6131582fab0a00b91eed6a5428b08357db087d0052fa8181751424",
     "runtime/bookstudio/epub/build.py": "cd6e4e7227624365a331e47daf18231bb7d1654c19abbba595ee2a09094dc7fc",
-    "runtime/bookstudio/epub/edits.py": "ce88be4eb15073800920d4b852d8e28a9e9dc1bf404e0bdbe57f7f4d00baf125",
+    "runtime/bookstudio/epub/edits.py": "65395436026362cbcb4044ad11b8c16115422f90d3818e76b4893e6d219ac031",
     "runtime/bookstudio/epub/extract.py": "a54233e7aa4c61f66e819d23ddd40b62e07ee94324e17e264f5f6b031b8aff23",
     "runtime/bookstudio/epub/final_audit.py": "a7bbb8de13aa664db6d32719c76b8dfb84e438bbba86d6729f9dc7c20c0dbeeb",
     "runtime/bookstudio/epub/inspect.py": "c00064caa30edeab4721edbe121c9dea2751d9862cb6e4782d478842cb96eea2",

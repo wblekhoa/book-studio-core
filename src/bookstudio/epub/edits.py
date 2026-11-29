@@ -218,13 +218,17 @@ def _markup_members(members: list[tuple[zipfile.ZipInfo, bytes]]) -> set[str]:
     return names
 
 
+# Statements CSS requires before any rule: the profile goes after them so the stylesheet stays valid.
+_CSS_PRELUDE = re.compile(r"\A(?:\s+|/\*.*?\*/|@(?:charset|import|namespace)\b[^;]*;)*", re.S)
+
+
 def _apply_profile(members: list[tuple[zipfile.ZipInfo, bytes]], name: str) -> None:
-    """Append the shipped profile CSS to every .css member that does not already carry its marker."""
+    """Put the shipped profile CSS before each .css member's own rules, so the book's rules win the cascade."""
     marker = PROFILE_MARKER.format(name=name)
     from ..profiles import PROFILES
 
     css = PROFILES[name]
-    block = f"\n{marker}\n{css}"
+    block = f"{marker}\n{css.rstrip()}\n/* end book-studio profile: {name} */\n"
     for position, (info, data) in enumerate(members):
         if not info.filename.lower().endswith(".css"):
             continue
@@ -234,7 +238,9 @@ def _apply_profile(members: list[tuple[zipfile.ZipInfo, bytes]], name: str) -> N
             raise _schema(f"apply_profile targets a non-UTF-8 css member: {info.filename}") from error
         if marker in text:
             continue
-        members[position] = (info, (text.rstrip("\n") + "\n" + block).encode("utf-8"))
+        cut = _CSS_PRELUDE.match(text).end()
+        head = text[:cut] + ("\n" if cut and not text[:cut].endswith("\n") else "")
+        members[position] = (info, (head + block + text[cut:]).encode("utf-8"))
 
 
 def apply_edits(

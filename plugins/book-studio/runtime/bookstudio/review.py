@@ -171,7 +171,7 @@ table{width:100%;border-collapse:collapse;font-size:var(--text-scale-base)}th,td
 vertical-align:top}th{color:var(--text-color-neutral-secondary);font-weight:var(--font-weight-scale-medium)}
 th.num,td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--text-color-neutral-secondary)}
 dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:var(--spacing-2) var(--spacing-4);margin:0}dt{color:var(--text-color-neutral-secondary)}dd{margin:0;min-width:0;overflow-wrap:anywhere}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:var(--spacing-6);padding:var(--spacing-3) 0}.pair p{margin:var(--spacing-1) 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:var(--spacing-6);padding:var(--spacing-3) 0}.pair p{margin:var(--spacing-1) 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.pair .tag{float:left;margin:var(--spacing-1) var(--spacing-2) 0 0}
 .tag{font-size:var(--text-scale-sm);color:var(--text-color-neutral-secondary)}.badge{font-size:var(--text-scale-sm);padding:var(--spacing-0-5) var(--spacing-2);border-radius:var(--radius-max);margin-left:var(--spacing-1-5)}
 .badge.missing{background:var(--fill-neutral-dim);color:var(--text-color-neutral-secondary)}.badge.stale{background:var(--fill-danger-subtle);color:var(--text-color-danger-default)}
 .badge.ok{background:var(--fill-success-subtle);color:var(--text-color-success-default)}.empty{color:var(--text-color-neutral-dim);font-style:italic}

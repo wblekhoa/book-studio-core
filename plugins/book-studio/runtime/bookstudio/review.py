@@ -168,23 +168,22 @@ font:var(--text-scale-base)/var(--leading-scale-20) var(--font-family-mono);user
 .bar{height:var(--spacing-2);background:var(--fill-neutral-dim);border-radius:var(--radius-max);overflow:hidden;margin:var(--spacing-3) 0 var(--spacing-2)}
 .bar span{display:block;height:100%;background:var(--fill-info-default);border-radius:var(--radius-max)}
 table{width:100%;border-collapse:collapse;font-size:var(--text-scale-base)}th,td{text-align:left;padding:var(--spacing-2);
-border-bottom:var(--border-width-default) solid var(--border-color-neutral-matte);vertical-align:top}tr:last-child td{border-bottom:0}th{color:var(--text-color-neutral-secondary);font-weight:var(--font-weight-scale-medium)}
+vertical-align:top}th{color:var(--text-color-neutral-secondary);font-weight:var(--font-weight-scale-medium)}
 th.num,td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--text-color-neutral-secondary)}
 dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:var(--spacing-2) var(--spacing-4);margin:0}dt{color:var(--text-color-neutral-secondary)}dd{margin:0;min-width:0;overflow-wrap:anywhere}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:var(--spacing-6);padding:var(--spacing-3) 0;border-bottom:var(--border-width-default) solid var(--border-color-neutral-matte)}
-.pair:last-child{border-bottom:0}.pair p{margin:var(--spacing-1) 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:var(--spacing-6);padding:var(--spacing-3) 0}.pair p{margin:var(--spacing-1) 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .tag{font-size:var(--text-scale-sm);color:var(--text-color-neutral-secondary)}.badge{font-size:var(--text-scale-sm);padding:var(--spacing-0-5) var(--spacing-2);border-radius:var(--radius-max);margin-left:var(--spacing-1-5)}
 .badge.missing{background:var(--fill-neutral-dim);color:var(--text-color-neutral-secondary)}.badge.stale{background:var(--fill-danger-subtle);color:var(--text-color-danger-default)}
 .badge.ok{background:var(--fill-success-subtle);color:var(--text-color-success-default)}.empty{color:var(--text-color-neutral-dim);font-style:italic}
 .icon{flex:none;vertical-align:-3px}h2,.brand,.ask,.stale,summary{display:flex;align-items:center;gap:var(--spacing-2)}.badge{display:inline-flex;align-items:center;gap:var(--spacing-1-5)}
 .brand{margin:0 0 var(--spacing-1);color:var(--text-color-neutral-secondary);font-size:var(--text-scale-sm);font-weight:var(--font-weight-scale-medium);letter-spacing:.08em}h2 .icon{color:var(--icon-color-neutral-secondary)}
-.ask{margin:var(--spacing-4) 0 0;padding:var(--spacing-3) var(--spacing-4);border-radius:var(--surface-lg);background:var(--fill-info-subtle)}.ask .icon{color:var(--icon-color-brand-default)}.ask.stale{background:var(--fill-danger-subtle)}.ask.stale .icon{color:var(--text-color-danger-default)}
+.ask{margin:var(--spacing-4) 0 0;padding:var(--spacing-3) var(--spacing-4);border-radius:var(--control-md);background:var(--fill-info-subtle)}.ask .icon{color:var(--text-color-info-default)}.ask.stale{background:var(--fill-danger-subtle)}.ask.stale .icon{color:var(--text-color-danger-default)}
 .count{margin:0;font-variant-numeric:tabular-nums}.stale{color:var(--text-color-danger-default);margin:var(--spacing-2) 0 0}td.state{width:28px;color:var(--icon-color-neutral-secondary)}td.state.ok{color:var(--text-color-success-default)}
 .langs{display:grid;grid-template-columns:1fr 1fr;gap:var(--spacing-6);color:var(--text-color-neutral-secondary);font-size:var(--text-scale-sm);letter-spacing:.06em;text-transform:uppercase;padding-bottom:var(--spacing-1);border-bottom:var(--border-width-default) solid var(--border-color-neutral-subtle)}
 p.badge{display:inline-flex;margin:0 0 var(--spacing-3);padding:var(--spacing-1) var(--spacing-3) var(--spacing-1) var(--spacing-2);font-size:var(--text-scale-base)}.badge{margin-left:0;padding:var(--spacing-0-5) var(--spacing-1)}
-details.terminal,details.choices{margin:var(--spacing-4) 0 var(--spacing-2);padding:var(--spacing-3) var(--spacing-4);border-radius:var(--surface-lg);background:var(--surface-neutral-default);border:var(--border-width-default) solid var(--border-color-neutral-subtle)}
+details.terminal,details.choices{margin:var(--spacing-4) 0 var(--spacing-2);padding:var(--spacing-3) var(--spacing-4);border-radius:var(--surface-xl);background:var(--surface-neutral-default);border:var(--border-width-default) solid var(--border-color-neutral-subtle)}
 details summary{cursor:pointer;color:var(--text-color-neutral-secondary)}details summary:focus-visible{outline:var(--focus-ring-width-md) solid var(--focus-ring-color);outline-offset:var(--focus-ring-offset)}details.choices dl{margin-top:var(--spacing-3)}
-dl.final{grid-template-columns:auto minmax(0,1fr)!important;align-items:center;column-gap:var(--spacing-4);padding:var(--spacing-4);border-radius:var(--surface-lg);background:var(--surface-neutral-subtle)}dl.final dd{margin:0}
+dl.final{grid-template-columns:auto minmax(0,1fr)!important;align-items:center;column-gap:var(--spacing-4);padding:var(--spacing-4);border-radius:var(--control-sm);background:var(--surface-neutral-subtle)}dl.final dd{margin:0}dl.final dt{display:flex;align-items:center;gap:var(--spacing-2)}
 @media (max-width:640px){main{padding:var(--spacing-5) var(--spacing-3) var(--spacing-8)}section{padding:var(--spacing-4)}.pair{grid-template-columns:1fr;gap:var(--spacing-1)}.langs{display:flex;gap:var(--spacing-1-5)}.langs span+span::before{content:"→ "}dl{grid-template-columns:minmax(0,1fr);gap:var(--spacing-0-5) 0}dd{margin-bottom:var(--spacing-2)}}
 """
 
@@ -249,15 +248,16 @@ def _render(context: Mapping[str, Any]) -> str:
     documents = f"<table><tbody>{rows}</tbody></table>" if rows else '<p class="empty">—</p>'
 
     states = {"missing": ("empty", "Not translated yet", "missing"), "stale": ("warning", "Source changed", "stale"),
-              "done": ("check", "Translated", "ok")}
+              "done": None}
     pairs = []
     for number, pair in enumerate(context["pairs"], 1):
-        name, label, css = states[pair["state"]]
+        mark = states[pair["state"]]  # a mark only for a missing or stale pair; a translated pair needs none
+        badge = "" if mark is None else f'<span class="badge {mark[2]}">{icon(mark[0], mark[1])}</span>'
         translation = f"<p>{e(pair['translation'])}</p>" if pair["translation"] else '<p class="empty">—</p>'
         pairs.append(
             f'<div class="pair"><div><span class="tag">#{number}</span>'
             f'<p lang="{e(context["source_language"])}">{e(pair["source"])}</p></div>'
-            f'<div><span class="badge {css}">{icon(name, label)}</span>'
+            f'<div>{badge}'
             f'<div lang="{e(context["target_language"])}">{translation}</div></div></div>'
         )
     langs = (f'<div class="langs" aria-hidden="true" title="{e(context["sample_document"])}"><span>{e(context["source_language"])}</span>'
@@ -280,14 +280,14 @@ def _render(context: Mapping[str, Any]) -> str:
             else f'<p class="badge stale">{icon("warning", "Changed")}<span>Changed since the final check</span></p>'
         )
         final = (
-            f"{state}<dl class=\"final\"><dt>{icon('file', 'Output')}</dt><dd>{e(release['output'])}</dd>"
-            f"<dt>{icon('refresh', 'Reproducible')}</dt><dd>{yes_no(release['reproducible'] is True, 'Reproducible')}</dd>"
-            f"<dt>{icon('shield', 'Integrity')}</dt><dd>{yes_no(release['integrity'] == 'pass', 'Integrity')}</dd>"
-            f"<dt>{icon('edits', 'Declared edits')}</dt><dd>{e(release['edits'])}</dd>"
+            f"{state}<dl class=\"final\"><dt>{icon('file', 'Output')}<span>Output</span></dt><dd>{e(release['output'])}</dd>"
+            f"<dt>{icon('refresh', 'Reproducible')}<span>Reproducible</span></dt><dd>{yes_no(release['reproducible'] is True, 'Reproducible')}</dd>"
+            f"<dt>{icon('shield', 'Integrity')}<span>Integrity</span></dt><dd>{yes_no(release['integrity'] == 'pass', 'Integrity')}</dd>"
+            f"<dt>{icon('edits', 'Declared edits')}<span>Declared edits</span></dt><dd>{e(release['edits'])}</dd>"
             f"<dt>SHA-256</dt><dd><code>{e(release['sha256'])}</code></dd></dl>"
         )
     else:
-        final = '<p class="empty">—</p>'
+        final = ""
 
     head = lambda name, label: f'<h2>{icon(name, label)}<span>{e(label)}</span></h2>'  # noqa: E731
     return f"""<!doctype html>
@@ -306,7 +306,7 @@ def _render(context: Mapping[str, Any]) -> str:
 <section>{head('review', 'Sample')}{sample}</section>
 <details class="choices"><summary>{icon('choices', 'Choices')}<span>Choices</span></summary>
 {'<dl>' + choices + '</dl>' if choices else '<p class="empty">—</p>'}</details>
-<section>{head('done', 'Final book')}{final}</section>
+{f"<section>{head('done', 'Final book')}{final}</section>" if release else ""}
 <details class="terminal"><summary>{icon('terminal', 'Terminal')}<span>Terminal</span></summary>
 <pre>{e(context['next_command'])}</pre><pre>{e('bookstudio review ' + context['project_arg'])}</pre></details>
 </main></body></html>

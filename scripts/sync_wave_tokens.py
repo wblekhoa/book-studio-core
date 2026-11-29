@@ -31,7 +31,7 @@ NAMES = [
     "--text-color-neutral-dim", "--text-color-on-color", "--text-color-info-default",
     "--text-color-success-default", "--text-color-danger-default",
     # icon
-    "--icon-color-neutral-default", "--icon-color-neutral-secondary", "--icon-color-on-color", "--icon-color-brand-default",
+    "--icon-color-neutral-default", "--icon-color-neutral-secondary", "--icon-color-on-color",
     # border
     "--border-color-neutral-subtle", "--border-color-neutral-matte", "--border-color-neutral-soft",
     "--border-width-default",

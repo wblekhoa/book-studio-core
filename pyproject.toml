@@ -42,4 +42,4 @@ package-dir = { "" = "src" }
 where = ["src"]
 
 [tool.setuptools.package-data]
-bookstudio = ["templates/*.md", "profiles/*.css"]
+bookstudio = ["templates/*.md"]

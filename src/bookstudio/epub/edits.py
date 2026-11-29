@@ -25,7 +25,7 @@ _OPERATION_KEYS = {
     "add_member": ({"op", "member", "from", "sha256"}, {"note"}),
     "apply_profile": ({"op", "profile"}, {"note"}),
 }
-_PROFILES = {"kindle"}
+_PROFILES = {"kindle"}  # keys of bookstudio.profiles.PROFILES
 PROFILE_MARKER = "/* book-studio profile: {name} */"
 _MARKUP_SUFFIXES = (".xhtml", ".html", ".htm", ".xml", ".opf", ".ncx", ".svg")
 _SHA256 = re.compile(r"[0-9a-f]{64}")
@@ -221,7 +221,9 @@ def _markup_members(members: list[tuple[zipfile.ZipInfo, bytes]]) -> set[str]:
 def _apply_profile(members: list[tuple[zipfile.ZipInfo, bytes]], name: str) -> None:
     """Append the shipped profile CSS to every .css member that does not already carry its marker."""
     marker = PROFILE_MARKER.format(name=name)
-    css = (Path(__file__).resolve().parent.parent / "profiles" / f"{name}.css").read_text(encoding="utf-8")
+    from ..profiles import PROFILES
+
+    css = PROFILES[name]
     block = f"\n{marker}\n{css}"
     for position, (info, data) in enumerate(members):
         if not info.filename.lower().endswith(".css"):

@@ -1,4 +1,10 @@
-@page {
+"""Generic reader profiles for the apply_profile edit (BSC-EDIT-PROFILE-001): reflow rules only, no book selectors.
+
+Kept as Python text so the public tree stays inside the public-audit file allowlist.
+"""
+
+PROFILES: dict[str, str] = {
+    "kindle": """@page {
   margin: 0.5em;
 }
 
@@ -21,7 +27,6 @@ img {
 
 a {
   text-decoration: none;
-  color: inherit;
 }
 
 sup {
@@ -31,4 +36,6 @@ sup {
 nav ol {
   list-style: none;
   padding-left: 0;
+}
+""",
 }

@@ -34,7 +34,7 @@ class DistributionContractTests(unittest.TestCase):
         setuptools = pyproject["tool"]["setuptools"]
         self.assertEqual({"": "src"}, setuptools["package-dir"])
         self.assertEqual(
-            ["templates/*.md", "profiles/*.css"],
+            ["templates/*.md"],
             setuptools["package-data"]["bookstudio"],
         )
 

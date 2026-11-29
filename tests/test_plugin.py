@@ -109,8 +109,13 @@ class PluginTests(unittest.TestCase):
         self.assertNotIn('Bash', (plugin / 'agents/editorial-reviewer.md').read_text(encoding='utf-8').split('---')[1])
 
     # BSC-HOST-010
-    @unittest.skipUnless(shutil.which('bash'), 'hooks run under bash (Git Bash on Windows)')
     def test_guard_hook_command_denies_through_the_shell_launcher(self):
+        bash = shutil.which('bash')
+        if os.name == 'nt':  # Claude Code uses Git Bash; System32 bash.exe is the WSL launcher
+            git = shutil.which('git')
+            bash = next((str(p) for p in (Path(git).parents[1] / 'bin/bash.exe', Path(git).parents[1] / 'usr/bin/bash.exe') if p.is_file()), None) if git else None
+        if not bash:
+            self.skipTest('no bash (Git Bash on Windows)')
         plugin = ROOT / 'plugins/book-studio'
         hooks = json.loads((plugin / 'hooks/hooks.json').read_text(encoding='utf-8'))['hooks']
         command = hooks['PreToolUse'][0]['hooks'][0]['command']
@@ -122,7 +127,7 @@ class PluginTests(unittest.TestCase):
             event = {'tool_name': 'Write', 'tool_input': {'file_path': str(project / 'output/final.epub')}, 'cwd': str(project)}
             env = dict(os.environ, CLAUDE_PLUGIN_ROOT=plugin.as_posix(), PYTHONDONTWRITEBYTECODE='1')
             env.pop('PYTHONPATH', None)
-            result = subprocess.run(['bash', '-c', command], input=json.dumps(event), env=env, capture_output=True, text=True)
+            result = subprocess.run([bash, '-c', command], input=json.dumps(event), env=env, capture_output=True, text=True)
             self.assertEqual(0, result.returncode, result.stderr)
             self.assertEqual('deny', json.loads(result.stdout)['hookSpecificOutput']['permissionDecision'])
 

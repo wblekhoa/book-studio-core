@@ -42,6 +42,11 @@ figma: []
   appears only when the reader must reply in chat (sample proposed, sample ready) or the final file changed. Book text
   appears in its own language, with `lang` attributes set. Intake choice keys and values stay as recorded.
 
+- WAVE look (spec `specs/2026-11-29-wave-views.md`, BSC-WAVE-001..003): slate neutrals, soft-large radius, WAVE spacing
+  and type from the generated `wave_tokens.WAVE_CSS`, blue accent (info intent) for the current stage, bar and ask
+  box; green only for done rows, red only for a changed final book. Tokens come from `scripts/sync_wave_tokens.py`,
+  never hand-copied. Checked by `tests/test_wave_views.py` and captures at 1280 and 500 px, light and dark.
+
 ## Screens and states
 
 | Section             | Content                                                                 | Empty state                               |
@@ -74,6 +79,7 @@ flowchart LR
 
 ## Change log
 
+- 2026-11-29: WAVE look (BSC-WAVE-001..003): generated WAVE Core tokens, blue accent; layout, wording and icons unchanged.
 - 2026-11-29: icon-first English for every book (owner: international readers, least text); supersedes the
   same-day Vietnamese page. The folded command stays (BSC-REVIEW-001, 009).
 - 2026-11-29: page text follows the target language (Vietnamese for `vi`); the hint says what to tell the AI; the

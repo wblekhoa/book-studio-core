@@ -56,5 +56,6 @@ These chat checks ran on macOS/Linux. Windows is in scope since 2026-11-24 throu
 
 ## Change log
 
+- 2026-11-29: BSC-CHAT-005 panel and review page styled with generated WAVE Core tokens (BSC-WAVE-001..003: `scripts/sync_wave_tokens.py` -> `src/bookstudio/wave_tokens.py`; `tests/test_wave_views.py`; spec `specs/2026-11-29-wave-views.md`).
 - 2026-11-29: BSC-CHAT-005 views are icon-first English (supersedes the same-day target-language wording).
 - 2026-11-02: BSC-CHAT-011; REVIEW_BUSY test added to BSC-CHAT-002.

@@ -779,9 +779,12 @@ def build_epub(
 
 
 def _advisory_audit(config: ProjectConfig) -> dict[str, Any]:
-    from .final_audit import audit_project
+    from .final_audit import audit_project, error_receipt
 
-    receipt = audit_project(config)
+    try:  # advisory: an unexpected audit failure never fails finish (BSC-AUDIT-002)
+        receipt = audit_project(config)
+    except Exception as exc:  # noqa: BLE001
+        receipt = error_receipt(f"audit failed: {exc}")
     return {
         "status": receipt["status"],
         "hard_failures": len(receipt["hard_failures"]),

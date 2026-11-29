@@ -3,7 +3,7 @@ id: book-studio-core-spec-2026-11-29-audit-final-and-kindle-profile
 type: spec
 product: book-studio-core
 title: "Book Studio Core — audit-final in the engine and a Kindle profile (spec)"
-status: approved
+status: verified
 approvedBy: "Project owner (chat, 2026-11-29)"
 approvedAt: 2026-11-29
 updated: 2026-11-29
@@ -43,6 +43,23 @@ the engine ships a **generic** `kindle` profile, and book-specific CSS stays in 
 - `tests/test_e2e.py` covers start → finish (with `audit` in the payload) → audit-final → verify over MCP.
 - Two builds with an `apply_profile` edit give the same SHA-256.
 
+## Evidence
+
+Checked 2026-11-29 14:45 +07:00 on `8f7dd28` (autonomy run, item `auto-spec-book-studio-core-8e13430cf5`):
+
+- `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src python3 -m unittest discover -s tests` → `Ran 314 tests … OK`.
+- `python3 scripts/build_plugin.py --check` → `Bundle matches canonical sources.`
+- `claude plugin validate plugins/book-studio --strict` → `Validation passed`.
+- `bookstudio public-audit <git archive HEAD export> --json` → `pass`, 246 files.
+- BSC-AUDIT-001..004: `630323d`, `d486ae9`; `tests/test_e2e.py` start → finish (`audit` in payload, not in
+  `release.json`) → `audit_final` over MCP → `audit-final` CLI; `tests/test_mcp.py` asserts 15 tools;
+  `tests/test_distribution.py` covers the removed skill script.
+- BSC-EDIT-PROFILE-001: `6e1c8c0`, `c510053`, `4beaa57`; `tests/test_edits.py`
+  (`test_kindle_profile_goes_once_before_each_css_members_own_rules`: placement before the book's own rules, applied
+  once, two builds give the same SHA-256; `test_unknown_profile_is_rejected`: `EDITS_SCHEMA_INVALID`).
+- Logic rows live in `docs/product/logic/agent-host-integration.md` and `docs/product/logic/declared-edits.md`.
+
 ## Change log
 
 - 2026-11-29: created from the owner's two answers.
+- 2026-11-29: verified — every REQ built and tested (evidence above); `shipped` stays with the owner.

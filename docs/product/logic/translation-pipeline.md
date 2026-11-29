@@ -4,7 +4,7 @@ type: logic
 product: book-studio-core
 title: "Book Studio Core — Translation pipeline (logic)"
 status: active
-updated: 2026-11-25
+updated: 2026-11-29
 summary: "Rules for moving a source EPUB to a translated EPUB: archive preflight, deterministic block maps, scoped packets, a validated append-only cache, safe inline XHTML, byte-identical builds, and a finish that never replaces final.epub on failure."
 tags: [area/translation, area/book, area/security, stack/python, surface/cli]
 reqPrefix: BSC-PIPE
@@ -81,6 +81,8 @@ the test named in Evidence (all evidence lives in `tests/`, so the generated plu
 - None recorded.
 
 ## Change log
+
+- 2026-11-29: reviewed the unreleased CHANGELOG entries against this pipeline. Python runner selection, progress/review presentation and command guidance change the host workflow; the archive, packet, cache and deterministic-build contracts (BSC-PIPE-001–017) remain unchanged. Described post-build corrections still go through declared `edits.json` operations and `finish`/`verify`, never direct edits to `output/final.epub`.
 
 - 2026-11-02: BSC-PIPE-017 inline-markup hint in packets (0.3.1).
 - 2026-10-11: created; REQ-IDs added as one-line `# BSC-PIPE-…` comments next to the tests in the same commit.

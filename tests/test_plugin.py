@@ -108,7 +108,7 @@ class PluginTests(unittest.TestCase):
                     self.assertTrue(all(key in head for key in keys))
         self.assertNotIn('Bash', (plugin / 'agents/editorial-reviewer.md').read_text(encoding='utf-8').split('---')[1])
 
-    # BSC-HOST-009
+    # BSC-HOST-010
     @unittest.skipUnless(shutil.which('bash'), 'hooks run under bash (Git Bash on Windows)')
     def test_guard_hook_command_denies_through_the_shell_launcher(self):
         plugin = ROOT / 'plugins/book-studio'
@@ -126,7 +126,7 @@ class PluginTests(unittest.TestCase):
             self.assertEqual(0, result.returncode, result.stderr)
             self.assertEqual('deny', json.loads(result.stdout)['hookSpecificOutput']['permissionDecision'])
 
-    # BSC-HOST-009
+    # BSC-HOST-010
     def test_runner_relaunches_an_old_python_with_a_newer_one(self):
         old = shutil.which('python3', path='/usr/bin')
         version = subprocess.run([old, '-c', 'import sys;print(sys.version_info[:2] < (3, 11))'], capture_output=True, text=True).stdout.strip() if old else ''

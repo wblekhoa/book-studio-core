@@ -78,3 +78,7 @@ slop-12 (dark card in a light view); hex colours outside `WAVE_CSS`; sharp 2–4
 ## Change log
 
 - 2026-11-29: created after the owner's review of the icon-first captures.
+- 2026-11-29: built (generated tokens, blue accent); design-edit round 1 fixed 7 of 8. Owner asked for clearer chapter
+  icons: rows show a progress ring (blue arc = share translated). Owner asked to publish before WAVE's open icon set
+  lands, so icons stay project-drawn and `wave:review` still reports `hand-rolled-icon` for them (request
+  `design-system/inbox/2026-11-29-open-icon-set-for-public-repos.md`); design-edit round 2 waits for that swap.

@@ -52,7 +52,7 @@ figma: []
 | Section             | Content                                                                 | Empty state                               |
 | ------------------- | ----------------------------------------------------------------------- | ----------------------------------------- |
 | Stage (no heading)  | stage icons (Choices → Sample proposed → Sample → Sample ready → Translating → Done; one table, `icons.py` `STAGE_VIEW`, shared with the panel), the current one with its word; bar and `n / m` with percent; then one sentence only for sample proposed / sample ready / final book changed; warning icon + count for source-hash mismatches | expert projects show one "Expert project" chip; no coverage → "Ask the AI in chat to prepare the book." |
-| Chapters            | one row per document: state icon (done / partial / empty / skipped), title (path on hover), `n / m` or `—` | `—` |
+| Chapters            | one row per document: state icon: a ring filled to the share translated (faint empty ring = not started), a check when done, a dash when skipped, title (path on hover), `n / m` or `—` | `—` |
 | Sample              | one language header (`EN → VI` on phones), pairs numbered `#1…` by position and a state icon (Translated / Not translated yet / Source changed) | `—` |
 | Choices (folded)    | the locked intake answers, or the `bookstudio.toml` profile for expert projects | `—` |
 | Final book          | "Matches the final check" or "Changed since the final check" (the ask sentence sits in the stage card); icon rows: output, reproducible ✓/✗, integrity ✓/✗, declared edits, SHA-256 | `—` |

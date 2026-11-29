@@ -16,7 +16,9 @@
   review page folds the CLI command into a "Terminal" section. JSON for the AI (`next_command`, `hint`) is unchanged.
 - Codex panel and `reports/review.html` take WAVE Core tokens (slate neutrals, soft radius, WAVE spacing and type) with
   a blue accent, through a generated block: `python3 scripts/sync_wave_tokens.py` writes `src/bookstudio/wave_tokens.py`
-  (`--check` flags drift; needs a WAVE checkout). Layout, wording and icons are unchanged (BSC-WAVE-001..003).
+  (`--check` flags drift; needs a WAVE checkout). Layout and wording are unchanged (BSC-WAVE-001..003). Chapter rows
+  show a progress ring filled to the share translated (check when done, dash when skipped). Icons are still
+  project-drawn until WAVE ships an open-licence set.
 - Commands: `translate` asks for a pace after the accepted sample; `capture` and `finish` route a described change to
   `edits.json`. Claude eval suite: 6 cases, all pass on 0.5.1.
 

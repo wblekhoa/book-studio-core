@@ -778,6 +778,18 @@ def build_epub(
     }
 
 
+def _advisory_audit(config: ProjectConfig) -> dict[str, Any]:
+    from .final_audit import audit_project
+
+    receipt = audit_project(config)
+    return {
+        "status": receipt["status"],
+        "hard_failures": len(receipt["hard_failures"]),
+        "review_findings": len(receipt["review_findings"]),
+        "report": "reports/final-audit.json",
+    }
+
+
 def finish_project(config: ProjectConfig) -> dict[str, Any]:
     from .validate import validate_epub
 
@@ -812,8 +824,10 @@ def finish_project(config: ProjectConfig) -> dict[str, Any]:
             "edits": first_receipt["edits"],
         }
         atomic_write_json(config.paths.reports / "release.json", release)
+        audit = _advisory_audit(config)
         return {
             **release,
+            "audit": audit,
             "message": "Final EPUB passed coverage, integrity, and reproducibility gates.",
         }
     finally:

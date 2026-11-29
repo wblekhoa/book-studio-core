@@ -227,6 +227,6 @@ pages, or publish books.
   distribution action.
 
 For a Core project, completion means the accepted full scope passes `status`, deterministic
-`finish`, independent `verify`, and the final-book audit. Report the exact local
+`finish`, independent `verify`, and the final-book audit (`audit-final` / MCP `audit_final`, also run by `finish`). Report the exact local
 EPUB path, what was rendered and sampled, and every remaining editorial,
 reader-app, accessibility, image, or rights risk.

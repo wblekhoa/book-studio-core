@@ -139,13 +139,10 @@ declared `edits.json` operations, requires byte-identical output, independently
 validates the candidate, and only then promotes `PROJECT/output/final.epub`. `verify` must independently pass against
 that final artifact. One aggregate success never hides a failed command.
 
-Then run the dependency-free `scripts/audit_final_epub.py` shipped with this
-skill, resolving the script relative to `SKILL.md`:
-
-```bash
-python3 AUDIT_SCRIPT --source SOURCE.epub \
-  --output PROJECT/output/final.epub --json
-```
+`finish` already runs the final-EPUB audit and reports it as `audit` in its
+payload (advisory: it never blocks the book). Re-run it any time with the CLI
+`bookstudio audit-final PROJECT --json` or the MCP tool `audit_final`; the
+receipt is written to `PROJECT/reports/final-audit.json`.
 
 Exit code 1 means a hard final-artifact failure, including invisible
 translations or collapsed deep-navigation labels. Exit code 2 means unchanged

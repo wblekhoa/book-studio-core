@@ -149,11 +149,13 @@ class McpServerTests(unittest.TestCase):
 
     # BSC-MCP-001
     # BSC-CHAT-005
+    # BSC-AUDIT-003
     def test_protocol_surface_lists_tools_and_the_review_app(self) -> None:
         init = handle({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "1999-01-01"}})
         self.assertEqual("2025-06-18", init["result"]["protocolVersion"])
         tools = {tool["name"]: tool for tool in handle({"id": 2, "method": "tools/list"})["result"]["tools"]}
-        self.assertTrue({"status", "start", "pilot", "next_packet", "apply_response", "apply_drafts", "review", "finish", "verify", "capture_edits"} <= set(tools))
+        self.assertTrue({"status", "start", "pilot", "next_packet", "apply_response", "apply_drafts", "review", "finish", "verify", "audit_final", "capture_edits"} <= set(tools))
+        self.assertEqual(15, len(tools))
         self.assertEqual(REVIEW_UI, tools["review"]["_meta"]["ui"]["resourceUri"])
         resources = handle({"id": 3, "method": "resources/list"})["result"]["resources"]
         self.assertEqual([(REVIEW_UI, APP_MIME)], [(r["uri"], r["mimeType"]) for r in resources])

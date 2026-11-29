@@ -42,6 +42,7 @@ EXPERT_COMMANDS = (
     "status",
     "build",
     "verify",
+    "audit-final",
     "release",
     "public-audit",
 )
@@ -60,6 +61,7 @@ COMMAND_HELP = {
     "status": "Check strict translation coverage.",
     "build": "Build a local EPUB candidate.",
     "verify": "Validate the current EPUB output independently.",
+    "audit-final": "Audit output/final.epub against the source EPUB (advisory).",
     "release": "Alias for the local finish gate; it does not publish.",
     "public-audit": "Check that a source tree is safe to share.",
 }
@@ -126,6 +128,7 @@ def build_parser() -> argparse.ArgumentParser:
             "status",
             "build",
             "verify",
+            "audit-final",
             "release",
             "review",
         }:
@@ -506,6 +509,11 @@ def _dispatch(args: argparse.Namespace) -> dict[str, Any]:
                 evidence=(json.dumps(receipt["violations"], sort_keys=True),),
             )
         return {**receipt, "message": "EPUB integrity validation passed."}
+    if args.command == "audit-final":
+        from .epub.final_audit import audit_project, exit_code
+
+        receipt = audit_project(load_config(args.project / "bookstudio.toml"))
+        return {**receipt, "_exit_code": exit_code(receipt)}
     if args.command == "install":
         from .install import install
 

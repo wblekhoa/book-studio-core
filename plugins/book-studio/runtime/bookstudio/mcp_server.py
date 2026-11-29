@@ -70,6 +70,7 @@ TOOLS = [
     ),
     _tool("finish", "Run the strict reproducible final gate (applies edits.json).", _PROJECT, ["project"]),
     _tool("verify", "Independently validate the final EPUB.", _PROJECT, ["project"]),
+    _tool("audit_final", "Audit the final EPUB against the source (advisory; writes reports/final-audit.json).", _PROJECT, ["project"]),
     _tool("pdf_inspect", "Classify a PDF's text layer (read-only, no prose returned) before preparing it.",
           {"source": {"type": "string"}}, ["source"], annotations={"readOnlyHint": True}),
     _tool(
@@ -194,6 +195,8 @@ def call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         project = Path(_path(arguments.get("project")))
         payload, snapshot = write_review_with_snapshot(load_config(project / "bookstudio.toml"))
         return {**payload, "view": _bounded_view(snapshot)}
+    if name == "audit_final":
+        return _dispatch(["audit-final", _path(arguments.get("project"))])
     if name in {"finish", "verify"}:
         return _dispatch([name, _path(arguments.get("project"))])
     if name == "pdf_inspect":

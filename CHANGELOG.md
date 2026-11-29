@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Final-EPUB audit moved into the engine: `bookstudio audit-final PROJECT` and MCP tool `audit_final` (15 tools) write
+  `reports/final-audit.json`; `finish` runs it after the build and reports `audit` as a warning only (exit code and
+  `release.json` unchanged). The skill script `audit_final_epub.py` is removed.
 - Plugin runner: started by Python older than 3.11 (stock macOS `python3` is 3.9), it re-launches itself once with
   a newer Python it finds (`python3.1x`, or `py -3` on Windows). Hook commands use `py` under Git Bash on Windows.
 - Claude Code progress line: read the MCP result the host actually hands a hook (JSON text), so the line shows in a

@@ -96,7 +96,6 @@ class DistributionContractTests(unittest.TestCase):
 
         for relative in (
             "scripts/install.py",
-            "scripts/audit_final_epub.py",
             "scripts/audit_editorial_receipt.py",
         ):
             with self.subTest(skill_script=relative):

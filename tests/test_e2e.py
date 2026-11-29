@@ -314,6 +314,47 @@ class SyntheticCliEndToEndTests(unittest.TestCase):
                 finish_payload["output_sha256"],
                 json.loads(rebuild.stdout)["output_sha256"],
             )
+            self._audit_over_mcp_and_cli(project, finish_payload)
+
+    # BSC-AUDIT-001
+    # BSC-AUDIT-002
+    # BSC-AUDIT-003
+    def _audit_over_mcp_and_cli(self, project: Path, finish_payload: dict[str, object]) -> None:
+        from unittest.mock import patch
+
+        from bookstudio.epub.final_audit import AuditError
+        from bookstudio.mcp_server import call_tool
+
+        audit = finish_payload["audit"]
+        self.assertEqual(
+            {"status", "hard_failures", "review_findings", "report"}, set(audit)
+        )
+        self.assertEqual("reports/final-audit.json", audit["report"])
+        self.assertNotIn("audit", json.loads((project / "reports/release.json").read_text(encoding="utf-8")))
+
+        arguments = {"project": str(project)}
+        mcp_finish = call_tool("finish", arguments)
+        self.assertEqual(audit, mcp_finish["audit"])
+        mcp_audit = call_tool("audit_final", arguments)
+        self.assertEqual(audit["status"], mcp_audit["status"])
+        self.assertEqual(audit["hard_failures"], len(mcp_audit["hard_failures"]))
+        report = json.loads((project / "reports/final-audit.json").read_text(encoding="utf-8"))
+        self.assertEqual(mcp_audit, report)
+        self.assertTrue(call_tool("verify", arguments)["passed"])
+
+        cli = run_cli("audit-final", str(project), "--json")
+        self.assertEqual(
+            {"pass": 0, "review_required": 2, "error": 1}[audit["status"]], cli.returncode, cli.stderr
+        )
+        self.assertEqual(report, json.loads(cli.stdout))
+
+        # An audit that cannot run only warns: finish still passes and writes the book.
+        before = (project / "reports/release.json").read_bytes()
+        with patch("bookstudio.epub.final_audit.audit", side_effect=AuditError("boom")):
+            degraded = call_tool("finish", arguments)
+        self.assertEqual("pass", degraded["status"])
+        self.assertEqual("error", degraded["audit"]["status"])
+        self.assertEqual(before, (project / "reports/release.json").read_bytes())
 
 
 if __name__ == "__main__":

@@ -1,14 +1,10 @@
-#!/usr/bin/env python3
 """Audit final EPUB gaps that structural translation coverage can miss."""
 
 from __future__ import annotations
 
-import argparse
 import hashlib
-import json
 import posixpath
 import re
-import sys
 import unicodedata
 import zipfile
 from collections import Counter, defaultdict
@@ -16,6 +12,8 @@ from pathlib import Path
 from typing import Iterable
 from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree as ET
+
+from ..config import ProjectConfig, atomic_write_json
 
 
 MAX_XML_BYTES = 24 * 1024 * 1024
@@ -492,42 +490,31 @@ def audit(source_path: Path, output_path: Path) -> dict[str, object]:
         output.close()
 
 
-def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
-        description="Find final EPUB gaps that canonical translation coverage can miss."
-    )
-    parser.add_argument("--source", required=True, type=Path, help="Source semantic EPUB")
-    parser.add_argument("--output", required=True, type=Path, help="Final candidate EPUB")
-    parser.add_argument("--json", action="store_true", help="Emit a JSON receipt")
-    return parser
+def error_receipt(message: str) -> dict[str, object]:
+    return {
+        "schema_version": 1,
+        "status": "error",
+        "passed": False,
+        "code": "EPUB_AUDIT_INVALID",
+        "message": message,
+        "hard_failures": [],
+        "review_findings": [],
+    }
 
 
-def main(argv: list[str] | None = None) -> int:
-    args = _parser().parse_args(argv)
+def audit_project(config: ProjectConfig) -> dict[str, object]:
+    """Audit ``output/final.epub`` against the project's source and write the receipt."""
+    final = config.paths.output / "final.epub"
     try:
-        receipt = audit(args.source, args.output)
+        if not final.is_file():
+            raise AuditError("output/final.epub does not exist; run finish first.")
+        receipt = audit(config.source, final)
     except (AuditError, OSError, zipfile.BadZipFile) as exc:
-        receipt = {
-            "schema_version": 1,
-            "status": "error",
-            "passed": False,
-            "code": "EPUB_AUDIT_INVALID",
-            "message": str(exc),
-            "hard_failures": [],
-            "review_findings": [],
-        }
-        exit_code = 1
-    else:
-        exit_code = 1 if receipt["status"] == "error" else 2 if receipt["status"] == "review_required" else 0
-    if args.json:
-        print(json.dumps(receipt, ensure_ascii=False, indent=2, sort_keys=True))
-    else:
-        print(
-            f"{receipt['status']}: {len(receipt.get('hard_failures', []))} hard class(es), "
-            f"{len(receipt.get('review_findings', []))} review class(es)"
-        )
-    return exit_code
+        receipt = error_receipt(str(exc))
+    atomic_write_json(config.paths.reports / "final-audit.json", receipt)
+    return receipt
 
 
-if __name__ == "__main__":
-    sys.exit(main())
+def exit_code(receipt: dict[str, object]) -> int:
+    status = receipt["status"]
+    return 1 if status == "error" else 2 if status == "review_required" else 0

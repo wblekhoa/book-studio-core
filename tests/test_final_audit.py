@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -11,16 +12,13 @@ from pathlib import Path
 from tests.fixtures import _member, build_synthetic_epub
 
 
-class FinalEpubAuditScriptTests(unittest.TestCase):
+class FinalEpubAuditTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temp_dir = tempfile.TemporaryDirectory()
         self.root = Path(self.temp_dir.name)
         self.source = self.root / "source.epub"
         self.output = self.root / "output.epub"
-        self.script = (
-            Path(__file__).resolve().parents[1]
-            / "skills/book-translation/scripts/audit_final_epub.py"
-        )
+        self.src = Path(__file__).resolve().parents[1] / "src"
 
     def tearDown(self) -> None:
         self.temp_dir.cleanup()
@@ -35,21 +33,27 @@ class FinalEpubAuditScriptTests(unittest.TestCase):
                 archive.writestr(_member(name, data, stored=name == "mimetype")[0], data)
 
     def _run(self) -> subprocess.CompletedProcess[str]:
+        # Same receipt and exit codes as `bookstudio audit-final`, on two bare EPUBs.
+        code = (
+            "import json, sys\n"
+            "from pathlib import Path\n"
+            "from bookstudio.epub.final_audit import AuditError, audit, error_receipt, exit_code\n"
+            "try:\n"
+            "    receipt = audit(Path(sys.argv[1]), Path(sys.argv[2]))\n"
+            "except AuditError as exc:\n"
+            "    receipt = error_receipt(str(exc))\n"
+            "print(json.dumps(receipt, ensure_ascii=False, indent=2, sort_keys=True))\n"
+            "sys.exit(exit_code(receipt))\n"
+        )
         return subprocess.run(
-            [
-                sys.executable,
-                str(self.script),
-                "--source",
-                str(self.source),
-                "--output",
-                str(self.output),
-                "--json",
-            ],
+            [sys.executable, "-c", code, str(self.source), str(self.output)],
             check=False,
             capture_output=True,
             text=True,
+            env={**os.environ, "PYTHONPATH": str(self.src), "PYTHONDONTWRITEBYTECODE": "1"},
         )
 
+    # BSC-AUDIT-001
     def test_flags_invisible_translation_collapsed_deep_nav_and_unchanged_image_text(self) -> None:
         build_synthetic_epub(self.source, include_navigation=True)
         intermediate = self.root / "source-with-deep-nav.epub"
@@ -110,6 +114,7 @@ class FinalEpubAuditScriptTests(unittest.TestCase):
         self.assertIn("unchanged_opening_text", review_codes)
         self.assertNotIn("A tiny original image", result.stdout)
 
+    # BSC-AUDIT-001
     def test_passes_when_reviewable_strings_and_navigation_are_localized(self) -> None:
         build_synthetic_epub(self.source, include_navigation=True)
         source_with_external_link = self.root / "source-with-external-link.epub"
@@ -169,6 +174,7 @@ class FinalEpubAuditScriptTests(unittest.TestCase):
         self.assertEqual([], receipt["hard_failures"])
         self.assertEqual([], receipt["review_findings"])
 
+    # BSC-AUDIT-001
     def test_unchanged_opening_paragraph_requires_review_without_leaking_text(self) -> None:
         build_synthetic_epub(self.source, include_image=False)
         self._rewrite(
@@ -202,6 +208,7 @@ class FinalEpubAuditScriptTests(unittest.TestCase):
         self.assertEqual(1, receipt["opening_documents_compared"])
         self.assertNotIn("A safe sample for Book Studio", result.stdout)
 
+    # BSC-AUDIT-001
     def test_bodymatter_does_not_end_front_matter_before_preface(self) -> None:
         build_synthetic_epub(self.source, include_image=False)
         with zipfile.ZipFile(self.source) as archive:

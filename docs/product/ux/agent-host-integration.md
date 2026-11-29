@@ -35,7 +35,7 @@ figma: []
     finished book; then only that job's questions), `/book-studio:translate`, `:review`, `:finish` and `:capture`;
   - agents `book-translator` (one packet in an isolated context) and `editorial-reviewer` (read-only);
   - hooks (guard, session status);
-  - an MCP server with 14 tools and an experimental MCP Apps review view;
+  - an MCP server with 15 tools and an experimental MCP Apps review view;
   - the optional `projects_dir` setting;
   - an eval suite.
 - Also included: `bookstudio install --host <cursor|antigravity|kimi|opencode>` for other AI tools (skill + MCP

@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 from bookstudio.mcp_server import APP_MIME, REVIEW_UI, handle
 from bookstudio.mcp_server import call_tool
-from tests.fixtures import build_synthetic_epub
+from tests.fixtures import write_production_brief, build_synthetic_epub
 
 ROOT = Path(__file__).resolve().parents[1]
 ANSWERS = {
@@ -100,8 +100,9 @@ class McpServerTests(unittest.TestCase):
 
     # BSC-CHAT-002: an atomic apply during a read must not mix cache revisions.
     def test_view_retries_when_cache_changes_while_reading(self) -> None:
-        self._session([("start", {"project": "demo", "source": "book.epub", "answers": ANSWERS}),
-                       ("pilot", {"project": "demo", "action": "approve"})])
+        self._session([("start", {"project": "demo", "source": "book.epub", "answers": ANSWERS})])
+        write_production_brief(self.root / 'demo')
+        self._session([("pilot", {"project": "demo", "action": "approve"})])
         project = self.root / "demo"
         cache = project / "cache/translations.json"
         old = cache.read_bytes() if cache.exists() else None
@@ -155,7 +156,7 @@ class McpServerTests(unittest.TestCase):
         self.assertEqual("2025-06-18", init["result"]["protocolVersion"])
         tools = {tool["name"]: tool for tool in handle({"id": 2, "method": "tools/list"})["result"]["tools"]}
         self.assertTrue({"status", "start", "pilot", "next_packet", "apply_response", "apply_drafts", "review", "finish", "verify", "audit_final", "capture_edits"} <= set(tools))
-        self.assertEqual(15, len(tools))
+        self.assertEqual(16, len(tools))
         self.assertEqual(REVIEW_UI, tools["review"]["_meta"]["ui"]["resourceUri"])
         resources = handle({"id": 3, "method": "resources/list"})["result"]["resources"]
         self.assertEqual([(REVIEW_UI, APP_MIME)], [(r["uri"], r["mimeType"]) for r in resources])
@@ -172,6 +173,9 @@ class McpServerTests(unittest.TestCase):
         results = self._session([
             ("start", {"project": "demo", "source": "book.epub"}),
             ("start", {"project": "demo", "source": "book.epub", "answers": ANSWERS}),
+        ])
+        write_production_brief(self.root / 'demo')
+        results += self._session([
             ("pilot", {"project": "demo", "action": "approve"}),
             ("next_packet", {"project": "demo"}),
         ])
@@ -204,6 +208,9 @@ class McpServerTests(unittest.TestCase):
     def test_sample_can_be_revised_through_mcp_alone(self) -> None:
         results = self._session([
             ("start", {"project": "demo", "source": "book.epub", "answers": ANSWERS}),
+        ])
+        write_production_brief(self.root / 'demo')
+        results += self._session([
             ("pilot", {"project": "demo", "action": "approve"}),
             ("next_packet", {"project": "demo"}),
         ])
@@ -239,6 +246,17 @@ class McpServerTests(unittest.TestCase):
             self.assertTrue(result["isError"], result)
             self.assertTrue(result["structuredContent"]["code"])
         self.assertFalse((self.root / "out.epub").exists())
+
+    # BSC-TERM-002
+    def test_term_candidates_dispatch_and_invalid_limits(self) -> None:
+        self._session([("start", {"project": "demo", "source": "book.epub", "answers": ANSWERS})])
+        result = self._session([("term_candidates", {"project": "demo", "limit": 3})])[0]
+        self.assertFalse(result['isError'], result)
+        self.assertTrue((self.root / 'demo/reports/term-candidates.json').is_file())
+        for limit in [0, -1, True, '3', 1.5]:
+            result = self._session([("term_candidates", {"project": "demo", "limit": limit})])[0]
+            self.assertTrue(result['isError'])
+            self.assertEqual('TERM_LIMIT_INVALID', result['structuredContent']['code'])
 
     # BSC-MCP-003
     def test_errors_are_tool_results_with_stable_codes(self) -> None:

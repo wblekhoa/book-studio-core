@@ -211,3 +211,14 @@ def build_pilot_tie_epub(path: Path) -> None:
     with zipfile.ZipFile(path, "w") as archive:
         for info, data in members:
             archive.writestr(info, data)
+
+
+def write_production_brief(project: Path) -> None:
+    """Original context for synthetic guided-flow tests."""
+    (project / 'production-brief.md').write_text(
+        '# Book context\n'
+        'Domain: interaction design. Register: clear explanatory prose for new designers. '
+        'Keep the author\'s direct address and concrete examples. Use consistent labels for interface actions. '
+        'Preserve short sentences, distinguish advice from requirements, and retain the original paragraph order.\n',
+        encoding='utf-8',
+    )

@@ -37,6 +37,7 @@ from .translation.packets import apply_response, next_packet, revise_pilot_respo
 
 BEGINNER_COMMANDS = ("doctor", "start", "init", "next", "apply", "apply-drafts", "finish", "review")
 EXPERT_COMMANDS = (
+    "terms",
     "inspect",
     "prepare",
     "status",
@@ -48,6 +49,7 @@ EXPERT_COMMANDS = (
 )
 
 COMMAND_HELP = {
+    "terms": "Suggest repeated source terms for glossary review.",
     "doctor": "Check whether the local runtime can run Book Studio.",
     "start": "Start a guided translation project.",
     "init": "Create an expert full-scope translation project.",
@@ -91,6 +93,10 @@ def render_payload(payload: dict[str, Any], *, as_json: bool) -> None:
                 print(f"   Choices: {', '.join(str(value) for value in accepted_values)}")
             if question.get("recommendation") is not None:
                 print(f"   Recommended: {question['recommendation']}")
+    for row in payload.get("candidates", []):
+        print(f"{row['term']}: {row['count']} occurrences in {row['blocks']} blocks ({row['first_source_path']})")
+    if payload.get("production_brief"):
+        print(f"Production brief: {payload['production_brief']} (production-brief.md)")
     if payload.get("next_action"):
         print(f"Next action: {payload['next_action']}")
 
@@ -123,6 +129,7 @@ def build_parser() -> argparse.ArgumentParser:
             "init",
             "next",
             "finish",
+            "terms",
             "inspect",
             "prepare",
             "status",
@@ -138,6 +145,8 @@ def build_parser() -> argparse.ArgumentParser:
                 else "Private Book Studio project directory."
             )
             command.add_argument("project", type=Path, help=project_help)
+        if name == "terms":
+            command.add_argument("--limit", type=int, default=40)
         if name == "start":
             command.add_argument(
                 "--source",
@@ -300,7 +309,7 @@ def _workflow_payload(receipt: dict[str, Any]) -> dict[str, Any]:
     status = str(receipt["status"])
     next_actions = {
         "legacy": "Run 'bookstudio next' to continue full-book translation.",
-        "pilot_proposed": "Review the proposal, then run 'bookstudio pilot approve PROJECT'.",
+        "pilot_proposed": "Complete the book-context pass in production-brief.md, review the proposal, then run 'bookstudio pilot approve PROJECT'.",
         "pilot_active": "Run 'bookstudio next' and apply each pilot response.",
         "pilot_review_required": "Review the completed pilot, then accept it with --confirm.",
         "full_active": "Run 'bookstudio next' to continue full-book translation.",
@@ -394,6 +403,10 @@ def _dispatch(args: argparse.Namespace) -> dict[str, Any]:
             "config": "bookstudio.toml",
             "slug": config.slug,
         }
+    if args.command == "terms":
+        from .translation.terms import term_candidates
+
+        return term_candidates(load_config(args.project / "bookstudio.toml"), args.limit)
     if args.command == "inspect":
         config = load_config(args.project / "bookstudio.toml")
         receipt = inspect_epub(config.source)
@@ -476,6 +489,9 @@ def _dispatch(args: argparse.Namespace) -> dict[str, Any]:
     if args.command == "status":
         config = load_config(args.project / "bookstudio.toml")
         receipt = coverage_receipt(config, require_complete=config.require_complete)
+        pilot = pilot_receipt(config)
+        if pilot["status"] == "pilot_proposed":
+            receipt.update({key: pilot[key] for key in ("production_brief", "production_brief_path")})
         if receipt["status"] == "error":
             raise BookStudioError(
                 code="COVERAGE_INVALID",
@@ -489,7 +505,7 @@ def _dispatch(args: argparse.Namespace) -> dict[str, Any]:
                 "code": "PROJECT_INCOMPLETE",
                 "message": f"{receipt['remaining']} eligible blocks remain untranslated.",
                 "evidence": [],
-                "next_action": "Run 'bookstudio next' and apply the response.",
+                "next_action": _workflow_payload(pilot)["next_action"],
                 "_exit_code": 2,
             }
         return {**receipt, "message": "Strict translation coverage passed."}

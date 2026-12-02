@@ -502,6 +502,42 @@ def error_receipt(message: str) -> dict[str, object]:
     }
 
 
+def _glossary_findings(config: ProjectConfig) -> list[dict[str, object]]:
+    from ..translation.cache import validated_cache_index
+    from ..translation.coverage import target_index
+    from ..translation.terms import glossary_rows, term_matches
+
+    rows = [row for row in glossary_rows(config.paths.glossary) if row["preferred_rendering"]]
+    if not rows:
+        return []
+    targets, _, block_map = target_index(config)
+    cache = validated_cache_index(config, targets=targets, source_sha256=block_map["source"]["sha256"])
+    findings = []
+    for row in rows:
+        term = row["source_term"]
+        accepted = [value.strip() for value in re.split(r" / |;", row["preferred_rendering"]) if value.strip()]
+        keep = term_matches("keep", row["usage_note"])
+        # Keeping the source spelling requires an explicit usage decision.
+        accepted = [value for value in accepted
+                    if keep or not (term_matches(term, value) and term_matches(value, term))]
+        if keep:
+            accepted.append(term)
+        missing = []
+        for key, translated in sorted(cache.items()):
+            if not term_matches(term, targets[key]["text"]):
+                continue
+            text = translated["translation"]
+            if translated.get("translation_xhtml"):
+                root = ET.fromstring('<root>' + translated["translation_xhtml"] + '</root>')
+                text = ''.join(root.itertext())
+            if not any(term_matches(value, text) for value in accepted):
+                missing.append(f"{key[0]}#{key[1]}")
+        if missing:
+            findings.append({"code": "glossary_inconsistent", "term": term,
+                             "count": len(missing), "block_ids": missing[:5]})
+    return findings
+
+
 def audit_project(config: ProjectConfig) -> dict[str, object]:
     """Audit ``output/final.epub`` against the project's source and write the receipt."""
     final = config.paths.output / "final.epub"
@@ -509,6 +545,9 @@ def audit_project(config: ProjectConfig) -> dict[str, object]:
         if not final.is_file():
             raise AuditError("output/final.epub does not exist; run finish first.")
         receipt = audit(config.source, final)
+        receipt["review_findings"].extend(_glossary_findings(config))
+        if receipt["review_findings"] and not receipt["hard_failures"]:
+            receipt.update(status="review_required", passed=False)
     except (AuditError, OSError, zipfile.BadZipFile) as exc:
         receipt = error_receipt(str(exc))
     atomic_write_json(config.paths.reports / "final-audit.json", receipt)

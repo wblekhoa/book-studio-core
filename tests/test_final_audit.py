@@ -20,6 +20,55 @@ class FinalEpubAuditTests(unittest.TestCase):
         self.output = self.root / "output.epub"
         self.src = Path(__file__).resolve().parents[1] / "src"
 
+    # BSC-TERM-001
+    def test_glossary_audit_uses_cache_and_emits_only_terms_counts_and_ids(self) -> None:
+        from bookstudio.cli import _dispatch, build_parser
+        from bookstudio.config import load_config
+        from bookstudio.epub.final_audit import audit_project
+        from bookstudio.translation.packets import next_packet, apply_response
+
+        build_synthetic_epub(self.source, include_image=False)
+        repeated = self.root / 'repeated.epub'
+        self._rewrite(self.source, repeated, {
+            'OEBPS/text/chapter.xhtml': [(b'</section>', b'<p>A primary action guides choice.</p>' * 7 + b'</section>')]
+        })
+        self.source = repeated
+        project = self.root / 'project'
+        parser = build_parser()
+        _dispatch(parser.parse_args(['init', str(project), '--source', str(self.source), '--target', 'fr']))
+        _dispatch(parser.parse_args(['prepare', str(project)]))
+        config = load_config(project / 'bookstudio.toml')
+        config.paths.glossary.write_text(
+            '| Readers | lecteurs / lectrices; public | |\n'
+            '| primary action | primary actions / action principale | |\n'
+            '| Clarity | clarté | keep acronym |\n'
+            '| label | | |\n', encoding='utf-8')
+        while (packet := next_packet(config)) is not None:
+            response = {'schema_version': 1, 'packet_id': packet['packet_id'],
+                        'source_document': packet['source_document'],
+                        'translations': [{'block_index': b['block_index'], 'source_sha256': b['source_sha256'],
+                                          'translation': 'Public primary action. Clarity reste.'}
+                                         for b in packet['blocks']]}
+            response_path = self.root / 'response.json'
+            response_path.write_text(json.dumps(response), encoding='utf-8')
+            apply_response(config, response_path)
+        finished = _dispatch(parser.parse_args(['finish', str(project)]))
+        receipt = audit_project(config)
+        findings = [r for r in receipt['review_findings'] if r['code'] == 'glossary_inconsistent']
+        self.assertEqual(1, len(findings))
+        self.assertEqual('primary action', findings[0]['term'])
+        self.assertEqual(8, findings[0]['count'])
+        self.assertEqual(5, len(findings[0]['block_ids']))
+        self.assertEqual({'code', 'term', 'count', 'block_ids'}, set(findings[0]))
+        self.assertEqual('review_required', receipt['status'])
+        self.assertGreater(finished['audit']['review_findings'], 0)
+        raw = (config.paths.reports / 'final-audit.json').read_text()
+        self.assertNotIn('Readers should not', raw)
+        self.assertNotIn('Public primary action. Clarity reste.', raw)
+        config.paths.glossary.unlink()
+        self.assertFalse(any(r['code'] == 'glossary_inconsistent'
+                             for r in audit_project(config)['review_findings']))
+
     def tearDown(self) -> None:
         self.temp_dir.cleanup()
 

@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tests.fixtures import build_synthetic_epub
+from tests.fixtures import write_production_brief, build_synthetic_epub
 from tests.test_e2e import run_cli
 
 
@@ -30,6 +30,7 @@ class DraftApplyTests(unittest.TestCase):
         answers.write_text(json.dumps(ANSWERS), encoding="utf-8")
         code, payload = self._cli("start", str(self.project), "--source", str(self.source), "--answers", str(answers))
         self.assertEqual(0, code, payload)
+        write_production_brief(self.project)
         self.assertEqual(0, self._cli("pilot", "approve", str(self.project))[0])
         block_map = json.loads((self.project / "source-blocks/full-block-map.json").read_text(encoding="utf-8"))
         self.source_sha256 = block_map["source"]["sha256"]

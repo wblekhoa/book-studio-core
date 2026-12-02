@@ -103,6 +103,16 @@ class PacketAndCacheTests(unittest.TestCase):
             },
         )
 
+    # BSC-TERM-MATCH-001
+    def test_glossary_matches_words_and_inflections_not_substrings(self) -> None:
+        self.config.paths.glossary.write_text(
+            '| Reader | lecteur | |\n| read | lire | |\n| primary actions | action | |\n',
+            encoding='utf-8',
+        )
+        packet = next_packet(self.config)
+        self.assertEqual({'Reader', 'primary actions'},
+                         {row['source_term'] for row in packet['glossary']})
+
     def tearDown(self) -> None:
         self.temp_dir.cleanup()
 

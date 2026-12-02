@@ -854,6 +854,8 @@ def _translated_target_count(config: ProjectConfig, pilot: Mapping[str, Any]) ->
         allowed_targets=allowed,
         allow_stale_context=True,
     )
+    if not cache_index:
+        return 0
     context_sha256 = current_translation_context_sha256(config)
     return sum(
         1
@@ -882,6 +884,26 @@ def pilot_scope_identity(receipt: Mapping[str, Any]) -> str:
     )
 
 
+def production_brief_status(config: ProjectConfig) -> str:
+    """BSC-BRIEF-001: headings cannot satisfy the minimum context requirement."""
+    from .translation.context import read_production_brief
+
+    text = read_production_brief(config, allow_empty=True)
+    if text is None:
+        return "missing"
+    lines = text.splitlines()
+    body = []
+    for index, line in enumerate(lines):
+        if re.match(r"^ {0,3}#{1,6}(?:\s|$)", line):
+            continue
+        if re.fullmatch(r" {0,3}(?:=+|-+)\s*", line):
+            continue
+        if index + 1 < len(lines) and re.fullmatch(r" {0,3}(?:=+|-+)\s*", lines[index + 1]):
+            continue
+        body.append(line)
+    return "present" if sum(not char.isspace() for char in "".join(body)) >= 200 else "too_short"
+
+
 def pilot_receipt(config: ProjectConfig) -> dict[str, Any]:
     """Report derived pilot review state without mutating lifecycle files."""
     pilot = load_pilot(config)
@@ -894,6 +916,8 @@ def pilot_receipt(config: ProjectConfig) -> dict[str, Any]:
         **pilot,
         "status": "pilot_review_required" if review_required else status,
         "translated_blocks": translated,
+        **({"production_brief": production_brief_status(config),
+            "production_brief_path": "production-brief.md"} if status == "pilot_proposed" else {}),
     }
 
 
@@ -904,6 +928,12 @@ def approve_pilot(config: ProjectConfig) -> dict[str, Any]:
             "PILOT_TRANSITION_INVALID",
             "Only a proposed pilot can be approved.",
             "Create a pilot proposal before approving it.",
+        )
+    if production_brief_status(config) != "present":
+        raise _fail(
+            "PRODUCTION_BRIEF_REQUIRED",
+            "A production brief with at least 200 non-whitespace characters outside headings is required.",
+            "Complete the skill's book-context pass in production-brief.md before pilot approve.",
         )
     receipt = pilot_receipt(config)
     approved = {**pilot, "status": "pilot_active", "translated_blocks": receipt["translated_blocks"]}

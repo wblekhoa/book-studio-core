@@ -19,6 +19,7 @@ from .cache import (
     validated_cache_index,
 )
 from .coverage import target_index
+from .terms import glossary_rows, term_matches
 from .context import (
     current_translation_context_sha256,
     current_translation_context_snapshot,
@@ -53,24 +54,8 @@ def _fail(code: str, message: str, next_action: str) -> BookStudioError:
 
 
 def _glossary(config: ProjectConfig, haystack: str) -> list[dict[str, str]]:
-    if not config.paths.glossary.is_file():
-        return []
-    rows: list[dict[str, str]] = []
-    for line in config.paths.glossary.read_text(encoding="utf-8").splitlines():
-        if not line.strip().startswith("|"):
-            continue
-        columns = [column.strip() for column in line.strip().strip("|").split("|")]
-        if len(columns) < 2 or columns[0].lower() == "source term" or set(columns[0]) <= {"-", ":"}:
-            continue
-        if columns[0].casefold() in haystack.casefold():
-            rows.append(
-                {
-                    "source_term": columns[0],
-                    "preferred_rendering": columns[1],
-                    "usage_note": columns[2] if len(columns) > 2 else "",
-                }
-            )
-    return rows
+    return [row for row in glossary_rows(config.paths.glossary)
+            if term_matches(row["source_term"], haystack)]
 
 
 def _reference_notes(config: ProjectConfig, source_path: str) -> list[dict[str, str]]:

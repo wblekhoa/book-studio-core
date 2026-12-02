@@ -36,6 +36,8 @@ def _tool(name: str, description: str, properties: dict[str, Any], required: lis
 
 
 TOOLS = [
+    _tool("term_candidates", "Suggest repeated terms for glossary review; writes reports/term-candidates.json.",
+          {**_PROJECT, "limit": {"type": "integer", "minimum": 1, "default": 40}}, ["project"]),
     _tool("doctor", "Check that the bundled engine can run here and which optional PDF tools exist.", {}, []),
     _tool("status", "Read-only stage, progress and exact next command for a project.", _PROJECT, ["project"]),
     _tool("view", "Read-only live progress and bounded sample for the in-chat view. Never changes project state.",
@@ -195,6 +197,12 @@ def call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         project = Path(_path(arguments.get("project")))
         payload, snapshot = write_review_with_snapshot(load_config(project / "bookstudio.toml"))
         return {**payload, "view": _bounded_view(snapshot)}
+    if name == "term_candidates":
+        limit = arguments.get("limit", 40)
+        if type(limit) is not int or limit < 1:
+            raise BookStudioError(code="TERM_LIMIT_INVALID", message="Term limit must be a positive integer.",
+                                  next_action="Pass limit as an integer of at least 1.")
+        return _dispatch(["terms", _path(arguments.get("project")), "--limit", str(limit)])
     if name == "audit_final":
         return _dispatch(["audit-final", _path(arguments.get("project"))])
     if name in {"finish", "verify"}:

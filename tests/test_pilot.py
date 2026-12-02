@@ -23,7 +23,7 @@ from bookstudio.pilot import (
 )
 from bookstudio.project import full_coverage, init_project, locked_intake
 from bookstudio.translation.context import current_translation_context_sha256
-from tests.fixtures import build_pilot_tie_epub, build_synthetic_epub
+from tests.fixtures import write_production_brief, build_pilot_tie_epub, build_synthetic_epub
 
 
 class PilotTests(unittest.TestCase):
@@ -65,6 +65,30 @@ class PilotTests(unittest.TestCase):
             full_coverage(self.block_map),
         )
         atomic_write_json(self.config.paths.intake, locked_intake(assessment))
+        write_production_brief(self.project)
+
+    # BSC-BRIEF-001
+    def test_production_brief_gate_missing_short_and_present(self) -> None:
+        self.write_proposal()
+        brief = self.project / 'production-brief.md'
+        brief.unlink()
+        original = self.config.paths.pilot.read_bytes()
+        for text, expected in [(None, 'missing'), ('', 'too_short'), ('\u3000' * 200, 'too_short'), ('# ' + 'x' * 300 + '\nBrief.', 'too_short'),
+                               ('Title\n=====\n' + 'x ' * 199, 'too_short')]:
+            with self.subTest(expected=expected):
+                if text is not None:
+                    brief.write_text(text, encoding='utf-8')
+                self.assertEqual(expected, pilot_receipt(self.config)['production_brief'])
+                with self.assertRaises(BookStudioError) as raised:
+                    approve_pilot(self.config)
+                self.assertEqual('PRODUCTION_BRIEF_REQUIRED', raised.exception.code)
+                self.assertIn('book-context', raised.exception.next_action)
+                self.assertEqual(original, self.config.paths.pilot.read_bytes())
+        brief.write_text('# Context\n' + 'x ' * 200, encoding='utf-8')
+        self.assertEqual('present', pilot_receipt(self.config)['production_brief'])
+        self.assertEqual('pilot_active', approve_pilot(self.config)['status'])
+        brief.unlink()
+        self.assertEqual('pilot_active', pilot_receipt(self.config)['status'])
 
     def tearDown(self) -> None:
         self.temp_dir.cleanup()
@@ -761,6 +785,7 @@ class PilotTests(unittest.TestCase):
         )
         self.answers = assessment["answers"]
         atomic_write_json(self.config.paths.intake, locked_intake(assessment))
+        write_production_brief(self.project)
         config_path = self.config.paths.config
         config_text = config_path.read_text(encoding="utf-8")
         config_text = config_text.replace(
@@ -776,6 +801,8 @@ class PilotTests(unittest.TestCase):
             "# Production brief\n\n"
             f"- Private source location: {absolute_like}\n"
             f"- Voice evidence: {recognizable_prose}\n"
+            "Use a calm explanatory register. Keep technical labels stable throughout the sample. "
+            "Preserve paragraph order and distinguish direct advice from narrative examples.\n"
         )
         self.config.paths.production_brief.write_text(
             production_brief, encoding="utf-8"

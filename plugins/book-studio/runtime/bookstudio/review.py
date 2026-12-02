@@ -343,6 +343,8 @@ def project_status(config: ProjectConfig) -> dict[str, Any]:
         "schema_version": 1,
         "project": config.project_root.name,
         "workflow_status": stage,
+        **({key: pilot[key] for key in ("production_brief", "production_brief_path")}
+           if pilot["status"] == "pilot_proposed" else {}),
         "translated": coverage.get("translated", 0) if coverage else 0,
         "eligible": coverage.get("eligible", 0) if coverage else 0,
         "remaining": coverage.get("remaining") if coverage else None,

@@ -788,7 +788,7 @@ def _advisory_audit(config: ProjectConfig) -> dict[str, Any]:
     return {
         "status": receipt["status"],
         "hard_failures": len(receipt["hard_failures"]),
-        "review_findings": len(receipt["review_findings"]),
+        "review_findings": len({row["code"] for row in receipt["review_findings"]}),
         "report": "reports/final-audit.json",
     }
 

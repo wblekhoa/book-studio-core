@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 from bookstudio.config import atomic_write_json
-from tests.fixtures import build_synthetic_epub
+from tests.fixtures import write_production_brief, build_synthetic_epub
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -264,6 +264,7 @@ class PilotCliTests(unittest.TestCase):
             "--json",
         )
         self.assertEqual(0, started.returncode, started.stderr)
+        write_production_brief(self.project)
 
     def tearDown(self) -> None:
         self.temp_dir.cleanup()
@@ -299,6 +300,23 @@ class PilotCliTests(unittest.TestCase):
             for path in sorted(self.project.rglob("*"))
             if path.is_file()
         }
+
+    # BSC-BRIEF-001
+    def test_status_reports_missing_short_and_present_production_brief(self) -> None:
+        brief = self.project / 'production-brief.md'
+        brief.unlink()
+        for value, expected in [(None, 'missing'), ('# Context\n', 'too_short'), ('x ' * 200, 'present')]:
+            if value is not None:
+                brief.write_text(value, encoding='utf-8')
+            for command in [('status',), ('pilot', 'status')]:
+                result = run_cli(*command, str(self.project), '--json')
+                payload = json.loads(result.stdout)
+                self.assertEqual(expected, payload['production_brief'])
+                self.assertEqual('production-brief.md', payload['production_brief_path'])
+                self.assertIn('production-brief.md', payload['next_action'])
+            if expected != 'present':
+                result = run_cli('pilot', 'approve', str(self.project), '--json')
+                self.assertEqual('PRODUCTION_BRIEF_REQUIRED', json.loads(result.stdout)['code'])
 
     # BSC-PILOT-007
     def test_pilot_status_and_approve_report_canonical_status_and_next_action(self) -> None:

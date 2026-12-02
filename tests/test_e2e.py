@@ -9,7 +9,7 @@ import unittest
 import zipfile
 from pathlib import Path
 
-from tests.fixtures import build_synthetic_epub
+from tests.fixtures import write_production_brief, build_synthetic_epub
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -84,6 +84,7 @@ class SyntheticCliEndToEndTests(unittest.TestCase):
             )
             self.assertEqual("OEBPS/text/chapter.xhtml", pilot["source_document"])
 
+            write_production_brief(project)
             approved = run_cli("pilot", "approve", str(project), "--json")
             self.assertEqual(0, approved.returncode, approved.stderr)
 

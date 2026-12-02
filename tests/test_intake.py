@@ -16,7 +16,7 @@ from bookstudio.intake import (
 from bookstudio.pilot import approve_pilot, require_translation_scope
 from bookstudio.project import start_project
 from bookstudio.translation.packets import next_packet
-from tests.fixtures import build_synthetic_epub
+from tests.fixtures import write_production_brief, build_synthetic_epub
 
 
 class IntakeTests(unittest.TestCase):
@@ -357,6 +357,7 @@ class IntakeTests(unittest.TestCase):
             config.profile["localization_boundary"],
         )
 
+        write_production_brief(config.paths.root)
         approve_pilot(config)
         allowed = require_translation_scope(config)
         packet = next_packet(

@@ -28,7 +28,7 @@ def _artifact_sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else "absent"
 
 
-def read_production_brief(config: ProjectConfig) -> str | None:
+def read_production_brief(config: ProjectConfig, *, allow_empty: bool = False) -> str | None:
     """Read the bounded private editorial contract used to shape every packet."""
     path = config.paths.production_brief
     if not path.is_file():
@@ -57,7 +57,7 @@ def read_production_brief(config: ProjectConfig) -> str | None:
                 "Rewrite the private brief as UTF-8 Markdown, then request a fresh packet."
             ),
         ) from exc
-    if not text.strip():
+    if not text.strip() and not allow_empty:
         raise BookStudioError(
             code="PRODUCTION_BRIEF_INVALID",
             message="production-brief.md cannot be empty when present.",

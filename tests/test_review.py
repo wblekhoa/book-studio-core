@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tests.fixtures import build_synthetic_epub
+from tests.fixtures import write_production_brief, build_synthetic_epub
 from tests.test_e2e import run_cli
 
 
@@ -56,6 +56,7 @@ class ReviewPageTests(unittest.TestCase):
         self.assertEqual(0, code, payload)
 
     def _translate_pilot(self, translation_for=lambda index: f"Bản dịch {index}") -> None:
+        write_production_brief(self.project)
         self.assertEqual(0, self._cli("pilot", "approve", str(self.project))[0])
         for number in range(20):
             code, packet = self._cli("next", str(self.project))

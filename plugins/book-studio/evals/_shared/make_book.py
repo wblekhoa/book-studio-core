@@ -26,6 +26,34 @@ CONTAINER = """<?xml version="1.0" encoding="UTF-8"?>
 <rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>
 """
 
+GENRES = {
+    "genre-technical": (
+        "Signal Grid",
+        ["Signal Grid uses a cache key. A cache key identifies a saved result.",
+         "Signal Grid checks the cache key before each read.",
+         "Signal Grid replaces the cache key when the input changes."],
+    ),
+    "genre-self-help": (
+        "One Gentle Step",
+        ["You can begin with one small pause. You do not need a perfect morning.",
+         "When you feel rushed, let your hands rest. Give yourself a quiet breath.",
+         "You may try again tomorrow. Your next small step is enough for today."],
+    ),
+    "genre-literary": (
+        "The Lantern",
+        ['The rain had folded the street into silver. Mara held the unlit lantern.',
+         '“Will you wait?” she asked. “Until the bell,” Ivo said.',
+         'She smiled at the dark glass. Somewhere beyond the roofs, a bell forgot to ring.'],
+    ),
+}
+if len(sys.argv) > 2:
+    from html import escape
+    title, paragraphs = GENRES[sys.argv[2]]
+    CHAPTER = ('<html xmlns="http://www.w3.org/1999/xhtml"><head><title>' + escape(title)
+               + '</title></head><body><section><h1>' + escape(title) + '</h1>'
+               + ''.join('<p>' + escape(text) + '</p>' for text in paragraphs)
+               + '</section></body></html>')
+
 with zipfile.ZipFile(sys.argv[1], "w") as book:
     book.writestr(zipfile.ZipInfo("mimetype"), "application/epub+zip", compress_type=zipfile.ZIP_STORED)
     for name, text in (("META-INF/container.xml", CONTAINER), ("OEBPS/content.opf", OPF),

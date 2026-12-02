@@ -4,7 +4,7 @@ type: logic
 product: book-studio-core
 title: "Book Studio Core — Guided intake and pilot (logic)"
 status: active
-updated: 2026-11-25
+updated: 2026-12-02
 summary: "Rules for guided intake and the pilot gate: ask only missing decisions, never recommend a target language, lock the answers, and unlock full-book packets, build and finish only after an explicit pilot accept --confirm."
 tags: [area/translation, area/book, stack/python, surface/cli]
 reqPrefix: BSC-PILOT
@@ -46,6 +46,7 @@ the test named in Evidence.
 | BSC-PILOT-011 | Before acceptance, a config edit that departs from the locked intake (target language, audience) fails `PILOT_CONFIG_DRIFT`; after acceptance, drift in any policy component fails without mutation. | live   | `tests/test_pilot.py` (`test_pre_acceptance_pilot_rejects_config_drift_from_locked_intake`, `test_full_active_load_rejects_each_policy_component_drift_without_mutation`) |
 | BSC-PILOT-012 | Before acceptance, a cache row outside the pilot targets fails `CACHE_SCOPE_INVALID`; after acceptance such rows are allowed.                                                                     | live   | `tests/test_pilot.py` (`test_pilot_cache_scope_is_strict_until_acceptance_then_allows_global_rows`)                                                         |
 | BSC-PILOT-013 | `build` and `finish` on a guided project before acceptance fail `PILOT_FULL_SCOPE_BLOCKED`; with its pilot state missing they fail `PILOT_STATE_MISSING` and write nothing.                       | live   | `tests/test_epub_pipeline.py` (`test_direct_build_and_finish_reject_unaccepted_guided_project`)                                                              |
+| BSC-BRIEF-001 | pilot approve requires production-brief.md with at least 200 non-whitespace characters outside headings; otherwise PRODUCTION_BRIEF_REQUIRED names the book-context pass. Proposed pilot/status expose present, missing or too_short and the brief path. Existing active/accepted and expert projects are unaffected. | live | `tests/test_pilot.py` (`test_production_brief_gate_missing_short_and_present`), `tests/test_cli.py`, `tests/test_mcp.py` |
 
 ## States and transitions
 

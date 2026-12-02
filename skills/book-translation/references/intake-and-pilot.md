@@ -77,6 +77,18 @@ changes. Keep it to decisions and short guidance rather than copied source
 passages. Ask the user only if alternative diagnoses would materially change
 the reading experience.
 
+Before `pilot approve`, the brief is required: at least 200 non-whitespace
+characters outside Markdown headings. `PRODUCTION_BRIEF_REQUIRED` means finish
+this book-context pass, not pad the file. `pilot status` and `status` report
+`production_brief: missing|too_short|present` while the pilot is proposed.
+
+Run `bookstudio terms PROJECT --json` (MCP: `term_candidates`) to seed the
+glossary review. The deterministic `reports/term-candidates.json` contains only
+terms, counts, block counts and first source paths. Review these suggestions
+against the book's domain and register; the agent and owner decide what enters
+`glossary.md`. Use `--limit N` to change the default 40 suggestions. The engine
+never writes glossary decisions for you.
+
 ### Inventory the front matter
 
 Treat everything before the main body as reader-facing book content, not a

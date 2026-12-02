@@ -4,7 +4,7 @@ type: ux
 product: book-studio-core
 title: "Book Studio Core — Guided intake and pilot (UX)"
 status: active
-updated: 2026-11-10
+updated: 2026-12-02
 summary: "How a new translation starts: start asks only the missing questions and proposes one representative chapter, which the reader approves, reviews and confirms before the rest of the book is translated."
 tags: [area/translation, area/book, stack/python, surface/cli]
 relations:
@@ -89,3 +89,12 @@ flowchart LR
 
 - 2026-10-11: created.
 - 2026-11-10: "State ID" column cites the state registry.
+
+## Book-context checks
+
+Before approving a proposed pilot, finish the book-context pass in
+`production-brief.md` (200 non-whitespace characters outside headings).
+Status identifies a missing or short brief. Run `terms PROJECT --json` or MCP
+`term_candidates` to review repeated-term suggestions and seed the glossary.
+After translation, `audit-final` reports advisory `glossary_inconsistent`
+counts and block ids; review them against the accepted terminology decisions.

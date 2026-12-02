@@ -4,7 +4,7 @@ type: ux
 product: book-studio-core
 title: "Book Studio Core — Agent-host integration (UX)"
 status: active
-updated: 2026-11-25
+updated: 2026-12-02
 summary: "How Book Studio feels inside Claude Code and Codex: one plugin with the skill, five commands, two agents, guard and status hooks, an MCP server with an experimental review view, and a two-command install."
 tags: [area/ai, area/translation, stack/python, surface/cli]
 relations:
@@ -113,3 +113,12 @@ flowchart LR
 See `chat-workflow.md`. The new Mods adapter shows saved progress within the conversation; MCP Apps-compatible
 hosts can show the source/sample and refresh status. Decisions remain chat messages. Native adapter tests and a
 browser bridge probe passed; actual desktop installs/renders remain unverified. No browser or dashboard is required.
+
+## Book-context checks
+
+Before approving a proposed pilot, finish the book-context pass in
+`production-brief.md` (200 non-whitespace characters outside headings).
+Status identifies a missing or short brief. Run `terms PROJECT --json` or MCP
+`term_candidates` to review repeated-term suggestions and seed the glossary.
+After translation, `audit-final` reports advisory `glossary_inconsistent`
+counts and block ids; review them against the accepted terminology decisions.

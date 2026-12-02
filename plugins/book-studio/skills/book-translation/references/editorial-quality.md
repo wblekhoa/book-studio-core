@@ -161,3 +161,15 @@ such as navigation labels, document titles, captions, alt text, tables, and
 metadata; packet correctness alone cannot prove whole-book language quality.
 Record the sampled semantic and target-only evidence in the private editorial
 review receipt. Never replace that evidence with one aggregate AI score.
+
+## Glossary consistency audit
+
+`bookstudio audit-final PROJECT --json` reports advisory `glossary_inconsistent`
+findings when a cached block uses a source term but lacks an accepted target
+rendering. Matching is case-insensitive with Unicode word boundaries and simple
+English inflections on the final word. Separate accepted renderings with ` / `
+or `;`; keeping the source term requires `keep` in the usage note. Empty
+renderings are skipped. Each row gives the term, count and up to five block ids,
+never source or translated passages. Review the finding in context; it is not a
+semantic quality judgment. Review findings give audit exit 2 and appear in
+`finish`'s advisory summary without changing the finish gate.

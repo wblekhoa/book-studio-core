@@ -95,4 +95,87 @@ owner-approved.
 
 ## Evidence
 
-(Filled after the build.)
+Local implementation verified on 2026-12-02; committing is blocked by the execution sandbox.
+
+- Branch: `feat/context-enforcement`.
+- Existing HEAD: `c6c347b4fa7007def646ad5f092c7b005d7d4642` (approved spec), based on `ac6e742`.
+- Implementation commits: **none**. `git add` failed with `Operation not permitted`
+  creating the linked worktree's Git `index.lock`, which is outside writable roots.
+  No commit, push, version bump or release was performed. Commit hashes and an audit
+  of the new committed HEAD must be added once Git metadata writes are available.
+
+### Verification results
+
+1. `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src python3 -m unittest discover -s tests`
+
+   ```text
+   Ran 325 tests in 53.798s
+   OK
+   ```
+
+   Tests include matcher boundaries and inflections, packet glossary matching,
+   eight inconsistent occurrences with only five ids and no passages, missing
+   glossary, alternative renderings and explicit keep, missing/short/valid briefs
+   (including Unicode whitespace and Markdown headings), CLI status, deterministic
+   candidates/glossary exclusion, positive limits, and the 16-tool MCP surface.
+
+2. `python3 scripts/build_plugin.py --check`
+
+   ```text
+   Bundle matches canonical sources.
+   ```
+
+   Bundle regenerated using `python3 scripts/build_plugin.py`: `Generated 58 files from canonical sources.`
+
+3. `claude plugin validate plugins/book-studio --strict`
+
+   ```text
+   ✔ Validation passed
+   ```
+
+   Exit 0. This is local manifest validation, not marketplace acceptance.
+
+4. `git archive HEAD` export and `PYTHONPATH=src python3 -m bookstudio public-audit /tmp/bsc-ctx-export --json`
+
+   ```json
+   {"status":"pass","passed":true,"files_scanned":252,"ignored_artifacts":0,"category_counts":{},"violations":[],"message":"Public source-tree boundary passed."}
+   ```
+
+   The requested `rm -rf` cleanup was rejected; the export directory did not exist,
+   so it was created without deletion and the archive/audit ran successfully.
+   **This verifies existing HEAD only, not the uncommitted implementation.**
+   A separate temporary snapshot copied the tracked and untracked, nonignored
+   working-tree files and passed public-audit: 273 files, zero ignored artifacts,
+   empty category counts and violations. That snapshot is not a committed-HEAD gate.
+
+5. Each `bash plugins/book-studio/evals/genre-*/fixture.sh` ran by absolute script
+   path with a separate temporary current directory:
+
+   ```text
+   genre-technical: exit 0; synthetic.epub exists: True
+   Prepared blocks: 6
+   genre-self-help: exit 0; synthetic.epub exists: True
+   Prepared blocks: 6
+   genre-literary: exit 0; synthetic.epub exists: True
+   Prepared blocks: 6
+   ```
+
+   Source extraction also succeeded for all three generated EPUBs. Model evals
+   were not run: they still require the owner's approval.
+
+### Review and remaining work
+
+- Test seams: shared matcher, public packet generation, guided pilot/CLI status,
+  CLI/MCP term candidates, and final audit/finish receipts. These prove deterministic
+  rules, not semantic translation quality. Fixtures contain only short original text.
+- A separate read-only reviewer found two edge cases (consonant-y past tense and
+  source-equivalent accepted renderings without keep); both were reproduced with
+  failing tests, fixed, and independently rechecked. The reviewer also confirmed
+  the Unicode-whitespace brief fix retains UTF-8/size validation and leaves normal
+  context readers unchanged. No remaining blocker was found in that review.
+- Route: implementation in the current Codex lane, separate read-only review.
+  Prospective HQ routing receipt was not captured (process evidence PARTIAL).
+- Checkout-specific doc-index check: 398 docs, zero errors, one pre-existing visual-workspace staleness warning.
+- Remaining: create small logical commits with the requested Codex co-author trailer,
+  rerun the archive audit on the implementation HEAD, record those hashes/results,
+  and commit this evidence. No other worktree, WAVE view or Kindle behavior changed.

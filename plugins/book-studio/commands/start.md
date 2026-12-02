@@ -26,3 +26,8 @@ Then ask only the questions that job needs, in one message, with a recommended d
 Keep my book files outside the plugin folder, and stop for my explicit approval at every sample or review step.
 
 On Windows, if `python3` does not run or opens the Microsoft Store, use `py -3` with the same arguments.
+
+For translation, complete the skill's book-context pass and write
+`production-brief.md` before `pilot approve` (at least 200 non-whitespace
+characters outside headings). Run `terms PROJECT --json` or MCP
+`term_candidates` and review suggestions to seed `glossary.md`.

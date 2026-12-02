@@ -4,7 +4,7 @@ type: release
 product: book-studio-core
 title: "Book Studio Core — Releases"
 status: active
-updated: 2026-11-29
+updated: 2026-12-02
 summary: "Published Book Studio Core releases, newest first: 0.5.2 WAVE-styled icon-first views, final-EPUB audit and Kindle profile, 0.5.1 the skill asks before installing Python and before the full run, 0.5.0 other AI hosts, Windows and a skill-only install, 0.4.0 chat-first workflow with in-host progress views, 0.3.1 inline-markup hints in packets, 0.3.0 Claude Code plus Codex plugin, 0.2.0 Codex plugin with hardened edits for macOS and Linux, and the unpublished 0.1.0 initial source tree."
 tags: [area/release, stack/python, surface/cli]
 relations:
@@ -17,6 +17,16 @@ Source of truth for details: `CHANGELOG.md` (repo root) and `gh release list -R 
 
 `CONTRIBUTING.md` keeps package-index publication a separate maintainer decision. Add an entry here only when a
 release is actually published, never ahead of it.
+
+## Next version (unreleased) · Book-context enforcement
+
+- BSC-TERM-MATCH-001, BSC-TERM-001, BSC-BRIEF-001, BSC-TERM-002:
+  shared term matching, advisory glossary audit, required guided-pilot brief,
+  and deterministic CLI/MCP terminology suggestions. No version or release is published.
+- BSC-EVAL-GENRE-001: three original genre fixtures and graders; model evals not run.
+- Evidence: `tests/test_terms.py`, `tests/test_packets.py`, `tests/test_final_audit.py`,
+  `tests/test_pilot.py`, `tests/test_mcp.py`; build evidence is recorded in the approved
+  `specs/2026-12-02-book-context-enforcement.md`.
 
 ## 0.5.2 · 2026-11-29 (tag `v0.5.2`, GitHub Release)
 

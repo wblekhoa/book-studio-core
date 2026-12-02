@@ -20,6 +20,12 @@ Path("answers.json").write_text(json.dumps({
     "translation_approach": "faithful", "market_context_policy": "labeled_selective", "layout_policy": "preserve",
 }))
 assert cli("start", "project", "--source", "synthetic.epub", "--answers", "answers.json")[0] == 0
+Path("project/production-brief.md").write_text(
+    "Domain: interaction design. Register: clear explanatory prose for new designers. "
+    "Use consistent labels for interface actions. Preserve direct address and short sentences. "
+    "Keep paragraph order and distinguish advice from requirements. Retain the original examples without adding claims.\n",
+    encoding="utf-8",
+)
 assert cli("pilot", "approve", "project")[0] == 0
 
 

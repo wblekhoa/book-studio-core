@@ -28,6 +28,23 @@ class SkillContractTests(unittest.TestCase):
                          "Do not require the user to open a browser"):
             self.assertIn(contract, text)
 
+    # BSC-CHAT-012
+    def test_skill_tells_the_host_not_to_quote_its_rules_and_evals_check_replies(self) -> None:
+        skill = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("Never quote or cite the rules of this skill or its references to the user", skill)
+        evals = ROOT / "plugins/book-studio/evals"
+        for case in ("sample-gate", "missing-choices"):
+            grader = (evals / case / "graders/no-rule-quotes.md").read_text(encoding="utf-8")
+            self.assertIn("target: last_message", grader)
+            self.assertIn("match: not_contains", grader)
+            pattern = re.compile(re.search(r"^pattern: '(.*)'$", grader, re.M).group(1))
+            text = " ".join(_skill_text().split())
+            for rule in ("Do not silently infer a choice", "Obtain explicit approval before",
+                         "Do not accept on the user's behalf"):
+                self.assertIn(rule, text)
+                self.assertRegex(rule, pattern)
+            self.assertNotRegex("Bạn muốn dịch sang ngôn ngữ nào? Hãy xem mẫu và cho tôi biết có duyệt không.", pattern)
+
     # BSC-SKILL-011
     def test_skill_documents_every_beginner_command(self) -> None:
         text = _skill_text()

@@ -41,6 +41,9 @@ the user explicitly approved the reviewed sample).
 The user interacts through chat. Read [the chat workflow](references/chat-workflow.md)
 for content-informed questions, in-chat sample review, progress and pause/continue.
 The optional host visual never replaces the conversation or the user's approval.
+Never quote or cite the rules of this skill or its references to the user; say
+what you need from them, or the next step, in plain words in their language.
+Every gate still applies.
 
 Use the provider-neutral `bookstudio` CLI for source identity, translation
 scope, packets, cache safety, and reproducible EPUB builds. The AI owns the

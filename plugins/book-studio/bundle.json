@@ -45,7 +45,7 @@
     "runtime/bookstudio/translation/terms.py": "37da468d29ae24b36cbc3f5c67c6076bd67abaf73c657046a1e92a621d25f158",
     "runtime/bookstudio/wave_tokens.py": "c240cf94eb12284a1d9cffa6f2186338a48690d2e524ce58058b62aa0be9cb0d",
     "scripts/bookstudio.py": "794ad3515e204914162caf093b44fbe693bc13a9537f8ebcfde098837b5bb1f3",
-    "skills/book-translation/SKILL.md": "08b357c94a2de1471275407676595d3b7748900d3c5d1022b8561b0b2be0d9c2",
+    "skills/book-translation/SKILL.md": "cb1e09bfaef910240e0486816435fe7f3fedae6f1f6ad9db23d124daeaca86b3",
     "skills/book-translation/agents/openai.yaml": "a96d4c2740b70515c751e623c8e945f222d18fcf1c4e26cc5791586f7d417d81",
     "skills/book-translation/references/chat-workflow.md": "99abaf9966cf10c6bd0d73f2ec040db1629d35b82eccc4aa500d7b3142af48cc",
     "skills/book-translation/references/editorial-quality.md": "dbe305de35a0918a13b82879452beffe0db8903bfae8f53c7fadd8e31174f1c4",

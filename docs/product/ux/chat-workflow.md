@@ -4,7 +4,7 @@ type: ux
 product: book-studio-core
 title: "Book Studio Core — Chat workflow"
 status: active
-updated: 2026-10-24
+updated: 2026-12-03
 summary: "Readers supply a book, discuss source-informed recommendations, review samples and pause or continue in chat; optional host visuals show actual progress without a required dashboard."
 tags: [area/book, area/translation, area/ai, surface/cli, surface/web]
 relations:
@@ -32,7 +32,8 @@ independent verification; they are not presented as Core-certified translation p
 
 The reader sees short source/target sample pairs and terminology/tone tradeoffs in chat. They reply naturally to
 request changes or approve the reviewed sample. Full translation remains locked until explicit acceptance. The
-reader never has to manipulate JSON, type engine commands, or open a browser.
+reader never has to manipulate JSON, type engine commands, or open a browser. The AI asks the question or states the
+next step in the reader's language; it never quotes the skill's own rules (BSC-CHAT-012).
 
 Progress reports distinguish saved passages, remaining work, sample approval and final verification. A pause request
 stops new work at an atomic operation boundary. The AI acknowledges the last confirmed saved counts and waits.

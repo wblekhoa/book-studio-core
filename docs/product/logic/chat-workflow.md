@@ -4,7 +4,7 @@ type: logic
 product: book-studio-core
 title: "Book Studio Core — Chat workflow rules"
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 summary: "Source-grounded intake, consistent read-only chat snapshots, conversational approval and pause semantics, optional host adapters, and narrow public-source exceptions for the owned Mods code."
 tags: [area/book, area/translation, area/ai, area/security, stack/python, surface/cli, surface/web]
 reqPrefix: BSC-CHAT
@@ -28,6 +28,7 @@ relations:
 | BSC-CHAT-009 | The checkout installer preflights Python, Codex and bundle integrity before registration, uses official plugin commands, compares the installed copy and exercises its actual stdio tool transport. Dry-run makes no Codex changes. Failed checks never report installation success or overwrite private books. | live | `tests/test_plugin.py::CodexInstallTests`; local Codex installation receipt |
 | BSC-CHAT-010 | `review` declares the standard UI resource plus OpenAI's explicit fullscreen presentation preference, allowing Codex to open a reachable in-host view. Polling `view` stays data-only and cannot reopen the panel. Generic hosts retain the standard resource contract. | live | `tests/test_mcp.py::test_review_declares_explicit_host_presentation_for_the_local_app`; actual Codex desktop panel/sample/polling proof |
 | BSC-CHAT-011 | MCP `review` reads one project snapshot for both the saved page and the bounded `view`, and does not embed the HTML page in its result. | live | `tests/test_review.py` (`test_mcp_review_reads_one_snapshot_and_omits_the_html_page`); `tests/test_mcp.py` (`test_guided_flow_through_tools_with_confirmation_gate`) |
+| BSC-CHAT-012 | The skill tells the host never to quote or cite its rules (SKILL.md or references) to the user; it says what it needs, or the next step, in plain words in the user's language. Every gate is unchanged. | live | `tests/test_skill_contract.py::test_skill_tells_the_host_not_to_quote_its_rules_and_evals_check_replies`; eval graders `sample-gate` and `missing-choices` `no-rule-quotes.md` (model evals not run) |
 
 ## Seams
 
@@ -56,6 +57,7 @@ These chat checks ran on macOS/Linux. Windows is in scope since 2026-11-24 throu
 
 ## Change log
 
+- 2026-12-03: BSC-CHAT-012 added after a Codex 0.5.2 run quoted three English skill rules to the user.
 - 2026-11-29: BSC-CHAT-005 panel and review page styled with generated WAVE Core tokens (BSC-WAVE-001..003: `scripts/sync_wave_tokens.py` -> `src/bookstudio/wave_tokens.py`; `tests/test_wave_views.py`; spec `specs/2026-11-29-wave-views.md`).
 - 2026-11-29: BSC-CHAT-005 views are icon-first English (supersedes the same-day target-language wording).
 - 2026-11-02: BSC-CHAT-011; REVIEW_BUSY test added to BSC-CHAT-002.

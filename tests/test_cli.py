@@ -34,7 +34,7 @@ class CliContractTests(unittest.TestCase):
         result = run_cli("--version")
 
         self.assertEqual(0, result.returncode, result.stderr)
-        self.assertEqual("bookstudio 0.5.2", result.stdout.strip())
+        self.assertEqual("bookstudio 0.5.3", result.stdout.strip())
 
     def test_help_lists_beginner_commands(self) -> None:
         result = run_cli("--help")

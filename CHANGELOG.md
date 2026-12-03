@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.3 - 2026-12-03
+
+- EPUB and PDF builds write the OPF package with a default namespace (`<package xmlns=...>`) instead of `ns0:`
+  prefixes; Apple Books opened such a book as a blank page.
+- Skill: never quote or cite its own rules to the user; it asks for what it needs, or states the next step, in the
+  user's language (BSC-CHAT-012). `no-rule-quotes` regex graders on the `sample-gate` and `missing-choices` evals.
+- Book-context enforcement: shared word-boundary term matching; `audit-final` adds the advisory class
+  `glossary_inconsistent` (counts and at most 5 block ids); `pilot approve` needs `production-brief.md` of at least
+  200 characters (`PRODUCTION_BRIEF_REQUIRED`); `bookstudio terms` and MCP `term_candidates` (16 tools) suggest
+  terms; three original genre eval cases (technical, self-help, literary). Model evals not run.
+
 ## 0.5.2 - 2026-11-29
 
 - `edits.json` op `apply_profile` (`kindle`): puts generic Kindle reflow CSS, behind a marker, before every `.css` member's own rules (book rules win)

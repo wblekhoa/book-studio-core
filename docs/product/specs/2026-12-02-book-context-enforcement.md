@@ -95,14 +95,13 @@ owner-approved.
 
 ## Evidence
 
-Local implementation verified on 2026-12-02; committing is blocked by the execution sandbox.
+Built 2026-12-02 by the Codex lane (`gpt-6-astra`, workspace-write sandbox); the sandbox could not write the linked
+worktree's Git index, so the commits were made in the Claude session after reviewing the diff.
 
-- Branch: `feat/context-enforcement`.
-- Existing HEAD: `c6c347b4fa7007def646ad5f092c7b005d7d4642` (approved spec), based on `ac6e742`.
-- Implementation commits: **none**. `git add` failed with `Operation not permitted`
-  creating the linked worktree's Git `index.lock`, which is outside writable roots.
-  No commit, push, version bump or release was performed. Commit hashes and an audit
-  of the new committed HEAD must be added once Git metadata writes are available.
+- Branch: `feat/context-enforcement`, based on `ac6e742` (0.5.2), fast-forwarded into `main`.
+- Commits: `c6c347b` (spec), `e04189f` (code, tests, regenerated bundle), `ba392cf` (skill, logic/ux rows, genre evals).
+- Claude-session rerun on `ba392cf`: 325 tests OK; `build_plugin.py --check` matches; `plugin validate --strict` passed;
+  `git diff --check` clean; public-audit on a `git archive ba392cf` export passed (273 files, 0 violations).
 
 ### Verification results
 
@@ -137,16 +136,7 @@ Local implementation verified on 2026-12-02; committing is blocked by the execut
 
 4. `git archive HEAD` export and `PYTHONPATH=src python3 -m bookstudio public-audit /tmp/bsc-ctx-export --json`
 
-   ```json
-   {"status":"pass","passed":true,"files_scanned":252,"ignored_artifacts":0,"category_counts":{},"violations":[],"message":"Public source-tree boundary passed."}
-   ```
-
-   The requested `rm -rf` cleanup was rejected; the export directory did not exist,
-   so it was created without deletion and the archive/audit ran successfully.
-   **This verifies existing HEAD only, not the uncommitted implementation.**
-   A separate temporary snapshot copied the tracked and untracked, nonignored
-   working-tree files and passed public-audit: 273 files, zero ignored artifacts,
-   empty category counts and violations. That snapshot is not a committed-HEAD gate.
+   On `ba392cf`: `status: pass`, 273 files scanned, 0 ignored artifacts, 0 violations.
 
 5. Each `bash plugins/book-studio/evals/genre-*/fixture.sh` ran by absolute script
    path with a separate temporary current directory:
@@ -176,6 +166,4 @@ Local implementation verified on 2026-12-02; committing is blocked by the execut
 - Route: implementation in the current Codex lane, separate read-only review.
   Prospective HQ routing receipt was not captured (process evidence PARTIAL).
 - Checkout-specific doc-index check: 398 docs, zero errors, one pre-existing visual-workspace staleness warning.
-- Remaining: create small logical commits with the requested Codex co-author trailer,
-  rerun the archive audit on the implementation HEAD, record those hashes/results,
-  and commit this evidence. No other worktree, WAVE view or Kindle behavior changed.
+- Not run: the three genre evals (owner approval needed for the usage); no real book has been through the new gates.

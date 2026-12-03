@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import posixpath
 import re
 import zipfile
@@ -22,6 +23,20 @@ TEXT_MEDIA_TYPES = frozenset({"application/xhtml+xml", "text/html"})
 
 def local_name(tag: str) -> str:
     return tag.rsplit("}", 1)[-1]
+
+
+def package_bytes(package: ET.Element, *, xml_declaration: bool = True) -> bytes:
+    """Serialize an OPF package with the OPF namespace as the default one.
+
+    ElementTree would write ``<ns0:package>``; Apple Books opens such a book as a blank page.
+    """
+    unprefixed = copy.deepcopy(package)
+    opf_prefix = f"{{{OPF_NS}}}"
+    for element in unprefixed.iter():
+        if isinstance(element.tag, str) and element.tag.startswith(opf_prefix):
+            element.tag = element.tag[len(opf_prefix):]
+    unprefixed.set("xmlns", OPF_NS)
+    return ET.tostring(unprefixed, encoding="utf-8", xml_declaration=xml_declaration)
 
 
 def clean_text(value: str | None) -> str:

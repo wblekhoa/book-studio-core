@@ -330,6 +330,7 @@ class PdfSemanticEpubTests(unittest.TestCase):
         self.assertIn(">Opening<", all_text)
         self.assertIn(">A useful section<", all_text)
         self.assertNotIn("../META-INF", package)
+        self.assertRegex(package, r'<package [^>]*xmlns="http://www.idpf.org/2007/opf"')
         self.assertEqual("pdf", provenance["source"]["format"])
         self.assertNotIn(str(self.workspace), json.dumps(provenance))
 

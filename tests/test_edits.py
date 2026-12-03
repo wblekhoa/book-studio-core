@@ -97,8 +97,8 @@ class DeclaredEditsTests(unittest.TestCase):
                 {
                     "op": "replace_text",
                     "member": "OEBPS/content.opf",
-                    "find": "</ns0:manifest>",
-                    "replace": '<ns0:item id="marked" href="images/marked.png" media-type="image/png" /></ns0:manifest>',
+                    "find": "</manifest>",
+                    "replace": '<item id="marked" href="images/marked.png" media-type="image/png" /></manifest>',
                     "count": 1,
                 },
             ]

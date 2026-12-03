@@ -29,7 +29,7 @@ from ..translation.coverage import coverage_receipt, target_index
 from .edits import apply_edits, load_edits
 from .archive import preflight_archive
 from .extract import BLOCK_TAGS
-from .inspect import DC_NS, OPF_NS, clean_text, local_name, package_context
+from .inspect import DC_NS, OPF_NS, clean_text, local_name, package_bytes, package_context
 
 
 XHTML_NS = "http://www.w3.org/1999/xhtml"
@@ -568,7 +568,7 @@ def _modified_package(
         existing_ids.add(item_id)
         existing_hrefs.add(href)
         companion_index += 1
-    return ET.tostring(package, encoding="utf-8", xml_declaration=True)
+    return package_bytes(package)
 
 
 def _stylesheet_path(opf_path: str, source_names: set[str]) -> str:

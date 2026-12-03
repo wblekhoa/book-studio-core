@@ -23,6 +23,7 @@ from typing import Any, Callable, Mapping, Sequence
 from xml.etree import ElementTree as ET
 
 from ..config import validate_language
+from ..epub.inspect import package_bytes
 from ..errors import BookStudioError
 
 
@@ -899,8 +900,8 @@ def _package_bytes(
     for index in range(1, len(documents) + 1):
         ET.SubElement(spine, f"{{{OPF_NS}}}itemref", {"idref": f"chapter-{index}"})
     ET.indent(package, space="  ")
-    return b'<?xml version="1.0" encoding="utf-8"?>\n' + ET.tostring(
-        package, encoding="utf-8"
+    return b'<?xml version="1.0" encoding="utf-8"?>\n' + package_bytes(
+        package, xml_declaration=False
     )
 
 

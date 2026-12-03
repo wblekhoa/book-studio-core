@@ -356,6 +356,9 @@ class DeterministicBuildTests(BuildFixture):
             self.assertIn("OEBPS/bookstudio/bookstudio.css", archive.namelist())
             stylesheet = archive.read("OEBPS/bookstudio/bookstudio.css").decode("utf-8")
         self.assertIn('href="bookstudio/bookstudio.css"', package)
+        # Apple Books shows a blank book when the package elements carry a prefix (<ns0:package>).
+        self.assertRegex(package, r'<package [^>]*xmlns="http://www.idpf.org/2007/opf"')
+        self.assertNotIn("<ns0:", package)
         self.assertIn('href="../bookstudio/bookstudio.css"', chapter)
         self.assertIn(".bs-localized-image-block", stylesheet)
         self.assertIn("break-inside: avoid", stylesheet)

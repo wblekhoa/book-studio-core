@@ -3,10 +3,10 @@ id: book-studio-core-spec-2026-12-02-book-context-enforcement
 type: spec
 product: book-studio-core
 title: "Book Studio Core — enforce book-context translation (terminology check, brief gate, term candidates, genre evals)"
-status: approved
+status: verified
 approvedBy: "Project owner (chat, 2026-12-02: 'Làm cả 4 việc')"
 approvedAt: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-04
 summary: "The engine starts checking what the skill only asks for: glossary consistency in audit-final, a required production brief before the pilot, repeated-term candidates, and three genre eval cases."
 tags: [area/translation, area/release, stack/python, surface/cli]
 relations:
@@ -167,3 +167,26 @@ worktree's Git index, so the commits were made in the Claude session after revie
   Prospective HQ routing receipt was not captured (process evidence PARTIAL).
 - Checkout-specific doc-index check: 398 docs, zero errors, one pre-existing visual-workspace staleness warning.
 - Not run: the three genre evals (owner approval needed for the usage); no real book has been through the new gates.
+
+### Codex lane acceptance rerun — 2026-12-04 09:16 +07:00
+
+The implementation is already present on base `4ced387` (0.5.3); this change
+records fresh acceptance evidence and marks the spec verified, without changing
+runtime behavior or declaring model-eval outcomes.
+
+- `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src python3 -m unittest discover -s tests`:
+  326 tests passed in 56.959 seconds.
+- `python3 scripts/build_plugin.py --check`: bundle matches canonical sources.
+- `claude plugin validate plugins/book-studio --strict`: exit 0, validation passed.
+- Each `bash plugins/book-studio/evals/genre-*/fixture.sh`, invoked by absolute
+  path in its own temporary directory: exit 0 and synthetic EPUB present for
+  technical, self-help and literary cases.
+- `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src python3 -m bookstudio public-audit . --json`
+  in a `git archive HEAD` export: pass, 275 files, zero violations. The same command
+  directly in the linked worktree fails only on its `.git` pointer file (two
+  allowlist violations); the export is the acceptance surface specified above.
+- Checkout-specific `doc-index.mjs --product book-studio-core --repo
+  book-studio-core=<worktree>`: 402 docs, zero errors, eight existing staleness
+  warnings in other product docs. `git diff --check`: clean.
+- Model genre evals remain unrun and require owner approval; semantic translation
+  quality and real-book use are not established by this verification.
